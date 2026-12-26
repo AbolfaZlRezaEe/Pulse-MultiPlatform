@@ -19,3 +19,6 @@ include(":pulsios")
 include(":pulsios-noop")
 include(":pulsios-ktor")
 include(":pulsios-ktor-noop")
+if (System.getenv("JITPACK") != "true") {
+    include(":pulsios-viewer")
+}
