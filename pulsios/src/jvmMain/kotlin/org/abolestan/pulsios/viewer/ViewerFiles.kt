@@ -1,25 +1,35 @@
 package org.abolestan.pulsios.viewer
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import org.abolestan.pulsios.archive.ArchiveImporter
 import org.abolestan.pulsios.model.SessionRecord
 import org.abolestan.pulsios.store.FileChannelSessionLock
 import org.abolestan.pulsios.store.InspectorStore
+import org.abolestan.pulsios.store.StoreConfiguration
 import java.io.File
 import java.nio.file.Files
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 internal class ViewerFiles {
+    private companion object {
+        val CLOSE_TIMEOUT = 2.seconds
+    }
+
     private val _files = MutableStateFlow(emptyList<OpenedFile>())
     val files: StateFlow<List<OpenedFile>> = _files.asStateFlow()
     private val opening = Mutex()
@@ -30,14 +40,16 @@ internal class ViewerFiles {
             ?.also { opened -> _files.update { it + opened } }
     }
 
-    fun close(id: String) {
-        val closed = _files.value.firstOrNull { it.id == id } ?: return
+    fun close(id: String): Job? {
+        val closed = _files.value.firstOrNull { it.id == id } ?: return null
         _files.update { files -> files.filterNot { it.id == id } }
-        closed.store.shutdown()
-        closed.directory.deleteRecursively()
+        return closed.store.shutdown().also { it.invokeOnCompletion { closed.directory.deleteRecursively() } }
     }
 
-    fun closeAll() = _files.value.forEach { close(it.id) }
+    fun closeAll() {
+        val closing = _files.value.mapNotNull { close(it.id) }
+        runBlocking { withTimeoutOrNull(CLOSE_TIMEOUT) { closing.joinAll() } }
+    }
 
     private suspend fun read(source: File): OpenedFile {
         val directory = Files.createTempDirectory("pulsios-session").toFile()
@@ -54,6 +66,7 @@ internal class ViewerFiles {
                 systemName = "",
             ),
             dispatcher = Dispatchers.IO.limitedParallelism(1),
+            configuration = StoreConfiguration(sizeLimit = Long.MAX_VALUE),
         )
         try {
             store.isCurrentSessionHidden = true
@@ -69,7 +82,7 @@ internal class ViewerFiles {
                 sessionIds = sessionIds,
             )
         } catch (error: Throwable) {
-            store.shutdown()
+            store.shutdown().join()
             directory.deleteRecursively()
             throw error
         }

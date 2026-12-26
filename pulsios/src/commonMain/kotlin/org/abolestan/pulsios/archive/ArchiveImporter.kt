@@ -9,9 +9,11 @@ internal class ArchiveImporter(
     private val fileSystem: FileSystem,
     private val temporaryDirectory: Path,
     private val sizeLimit: Long = SIZE_LIMIT,
+    private val extractedLimit: Long = EXTRACTED_LIMIT,
 ) {
     companion object {
         private const val SIZE_LIMIT = 512L * 1_048_576
+        private const val EXTRACTED_LIMIT = 2_048L * 1_048_576
     }
 
     private fun checked(file: Path): Path {
@@ -28,12 +30,18 @@ internal class ArchiveImporter(
         val messages = reader.messages().groupBy { it.sessionId }
         val sessions = reader.sessions().filter { it.id in tasks || it.id in messages }
         require(sessions.isNotEmpty()) { "The archive is empty" }
+        var extracted = 0L
         sessions.map { session ->
             store.importSession(
                 session = session.copy(archiveName = name),
                 tasks = tasks[session.id].orEmpty(),
                 messages = messages[session.id].orEmpty(),
-                readBody = reader::body,
+                readBody = { fileName ->
+                    reader.body(fileName)?.also {
+                        extracted += it.size
+                        require(extracted <= extractedLimit) { "The archive is too large" }
+                    }
+                },
                 streamEvents = reader::streamEvents,
             )
         }.toSet()

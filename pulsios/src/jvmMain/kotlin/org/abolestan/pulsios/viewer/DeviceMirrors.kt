@@ -39,13 +39,12 @@ internal class DeviceMirrors(
 
     suspend fun remove(deviceId: String) {
         val store = synchronized(stores) { stores.remove(deviceId) }
-        store?.awaitIdle()
-        store?.shutdown()
+        store?.shutdown()?.join()
         directory(deviceId).deleteRecursively()
     }
 
     fun close() {
-        stores.values.forEach(InspectorStore::shutdown)
+        stores.values.forEach { it.shutdown() }
         stores.clear()
     }
 }

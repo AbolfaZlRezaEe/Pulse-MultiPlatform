@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import org.abolestan.pulsios.archive.ArchiveImporter
 import org.abolestan.pulsios.capture.NetworkRecorder
 import org.abolestan.pulsios.export.ShareFormat
 import org.abolestan.pulsios.model.InspectorEntry
@@ -20,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -94,6 +96,32 @@ class SessionFileTest {
 
         assertTrue(source.any { it.isNotEmpty() })
         assertEquals(source, result)
+    }
+
+    @Test
+    fun `file unpacking past the limit outcome should be refused`() = runBlocking {
+        val source = export(SampleInspector.controller(File(directory, "unpacked")))
+        val target = SampleInspector.emptyController(File(directory, "target"))
+        val importer = ArchiveImporter(
+            store = target.store,
+            fileSystem = FileSystem.SYSTEM,
+            temporaryDirectory = File(directory, "work").toOkioPath(),
+            extractedLimit = 1,
+        )
+
+        assertTrue(runCatching { importer.import(source.toOkioPath(), source.name) }.isFailure)
+        target.store.awaitIdle()
+
+        assertTrue(target.store.snapshot.value.tasks.isEmpty())
+    }
+
+    @Test
+    fun `closed file outcome should leave nothing behind`() = runBlocking {
+        val opened = assertNotNull(files.open(export(SampleInspector.controller(File(directory, "closed")))))
+
+        files.closeAll()
+
+        assertFalse(opened.directory.exists())
     }
 
     @Test
