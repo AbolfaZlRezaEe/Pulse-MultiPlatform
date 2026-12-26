@@ -49,8 +49,8 @@
 }</code></pre>
       <p>Use <code>pulse</code> in debug builds and the empty <code>pulse-noop</code> in release builds. Never put both on one classpath.</p>
 <pre><code>dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.1.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.1.0")
 }</code></pre>
       <p>Then record an OkHttp client:</p>
 <pre><code>val client = OkHttpClient.Builder()
@@ -107,7 +107,7 @@
     <section id="compare">
       <h2>Compared with the original Pulse</h2>
       <p>The original is a mature logging framework for Apple platforms. If you build only for Apple platforms in Swift, use the original. This port is for Kotlin apps that also need Android or desktop.</p>
-      <p class="note">Checked in December 2026 against the source of kean/Pulse (latest release 5.2.3, main branch) and of this repository (1.0.0).</p>
+      <p class="note">Checked in December 2026 against the source of kean/Pulse (latest release 5.2.3, main branch) and of this repository (1.1.0).</p>
 
       <h3>What this port adds</h3>
       <ul>

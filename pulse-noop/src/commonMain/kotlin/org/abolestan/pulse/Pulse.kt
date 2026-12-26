@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.abolestan.pulse.model.LogLevel
 import org.abolestan.pulse.recording.MqttRecording
 import org.abolestan.pulse.recording.SocketIoRecording
+import org.abolestan.pulse.redaction.RedactionRules
 
 object Pulse {
     const val IS_AVAILABLE: Boolean = false
@@ -12,6 +13,8 @@ object Pulse {
     val isOpen: StateFlow<Boolean> = MutableStateFlow(false)
 
     var ignoredCallSitePackages: Set<String> = emptySet()
+
+    var redactionRules: RedactionRules = RedactionRules()
 
     fun start() = Unit
 

@@ -3,6 +3,8 @@ package org.abolestan.pulse.redaction
 internal class LogTextScanner(
     private val names: SensitiveNames,
     private val replacement: String,
+    private val masksCodes: Boolean,
+    private val masksPatterns: Boolean,
 ) {
     private companion object {
         const val JWT_PREFIX = "eyJ"
@@ -43,6 +45,7 @@ internal class LogTextScanner(
         val character = text[index]
         return when {
             character == '=' || character == ':' -> assignedValue(text, index)
+            !masksPatterns -> null
             character == '@' -> email(text, index, copied)
             character == 'e' && text.startsWith(JWT_PREFIX, index) -> jwt(text, index)
             character == 'b' || character == 'B' -> bearer(text, index)
@@ -56,8 +59,11 @@ internal class LogTextScanner(
     ): IntRange? {
         var nameStart = separator
         while (nameStart > 0 && isNameCharacter(text[nameStart - 1])) nameStart--
-        val isCode = text.substring(nameStart, separator).equals(CODE_NAME, ignoreCase = true)
-        if (nameStart == separator || !isCode && !names.matches(text, nameStart, separator)) return null
+        if (nameStart == separator) return null
+        val isNamed = names.matches(text, nameStart, separator)
+        val isCode = !isNamed && masksCodes &&
+            text.substring(nameStart, separator).equals(CODE_NAME, ignoreCase = true)
+        if (!isNamed && !isCode) return null
         var start = separator + 1
         if (text[separator] == ':' && start < text.length && text[start] == ' ') start++
         var end = start

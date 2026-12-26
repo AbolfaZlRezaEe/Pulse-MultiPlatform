@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 Modules: `pulse`, `pulse-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`, `pulse-sample`. Most apps need only `pulse`, or `pulse-noop` for release builds.
 
 ```
-com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.0.0
+com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.1.0
 ```
 
 ### Debug and release
@@ -42,8 +42,8 @@ Android app:
 
 ```kotlin
 dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.1.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.1.0")
 }
 ```
 
@@ -55,7 +55,7 @@ val pulse = if (providers.gradleProperty("pulse").orNull == "true") "pulse" else
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.1.0")
         }
     }
 }
@@ -83,6 +83,21 @@ Pulse.ignoredCallSitePackages = setOf("com.example.logger")
 `ignoredCallSitePackages` skips your logging wrapper when Pulse works out where a message came from. Pass the wrapper's `Throwable()` as `callSite`.
 
 Show the inspector anywhere in Compose with `PulseScreen(onClose = { })`.
+
+### Redaction
+
+Common sensitive headers and fields, URL credentials, emails, JWTs and bearer tokens are hidden by default. Add your own rules before or after `Pulse.start()`:
+
+```kotlin
+Pulse.redactionRules = RedactionRules(
+    headers = setOf("X-Device-Id"),
+    fields = setOf("iban"),
+    patterns = listOf(Regex("ORD-\\d+")),
+    builtInPatterns = false,
+)
+```
+
+`headers` are header names. `fields` are query, body and metadata names, also matched as `name=value` in log text. Names ignore case, `-` and `_`. `patterns` are masked in URLs, header values, bodies, stream events, logs and crashes. Set `builtInHeaders`, `builtInFields` or `builtInPatterns` to `false` to turn a built-in group off and replace it with yours. Rules apply to what is recorded after you set them, and exports contain only what was recorded.
 
 ### Android
 
@@ -128,14 +143,14 @@ val pulseModules = if (pulse == "pulse") listOf("pulse", "pulse-core", "pulse-ca
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
         pulseModules.forEach { module ->
-            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
+            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.1.0")
         }
     }
 }
 
 sourceSets.commonMain.dependencies {
     pulseModules.forEach { module ->
-        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
+        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.1.0")
     }
 }
 ```

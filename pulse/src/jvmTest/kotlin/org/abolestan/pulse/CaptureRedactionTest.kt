@@ -9,11 +9,21 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import org.abolestan.pulse.capture.LogRecord
 import org.abolestan.pulse.capture.NetworkRecorder
 import org.abolestan.pulse.capture.OkHttpRecorder
+import org.abolestan.pulse.capture.TaskCompletion
+import org.abolestan.pulse.model.LogLevel
+import org.abolestan.pulse.model.RequestRecord
+import org.abolestan.pulse.model.stream.StreamDirection
+import org.abolestan.pulse.model.stream.StreamEventKind
+import org.abolestan.pulse.model.stream.StreamProtocol
 import org.abolestan.pulse.model.TaskState
 import org.abolestan.pulse.platform.DesktopInspectorPlatform
+import org.abolestan.pulse.redaction.RedactionRules
+import org.abolestan.pulse.redaction.Redactor
 import org.abolestan.pulse.store.InspectorStore
+import org.abolestan.pulse.stream.StreamEvent
 import java.io.File
 import java.net.InetSocketAddress
 import java.nio.file.Files
@@ -41,6 +51,72 @@ class CaptureRedactionTest {
     fun tearDown() {
         server.stop(0)
         directory.deleteRecursively()
+    }
+
+    @Test
+    fun `custom rules outcome should apply to logs crashes and streams`(): Unit = runBlocking {
+        val platform = DesktopInspectorPlatform(directory)
+        val store = InspectorStore(
+            fileSystem = FileSystem.SYSTEM,
+            rootDirectory = directory.toOkioPath(),
+            sessionLock = platform.sessionLock,
+            session = platform.session("rules", System.currentTimeMillis()),
+            dispatcher = Dispatchers.IO.limitedParallelism(1),
+        )
+        val redactor = Redactor()
+        redactor.rules = RedactionRules(
+            fields = setOf("iban"),
+            patterns = listOf(Regex("ORD-\\d+")),
+        )
+        val recorder = NetworkRecorder(
+            store = store,
+            redactor = redactor,
+        )
+
+        recorder.log(
+            LogRecord(
+                level = LogLevel.ERROR,
+                label = "Test",
+                text = "failed ORD-111",
+                metadata = mapOf("iban" to "IR222"),
+            ),
+        )
+        recorder.log(
+            LogRecord(
+                level = LogLevel.CRITICAL,
+                label = "Crash",
+                text = "boom",
+                throwable = IllegalStateException("ORD-333"),
+            ),
+        )
+        val id = recorder.start(
+            RequestRecord(
+                url = "https://a.b/socket?iban=IR444",
+                method = "GET",
+            ),
+        )
+        recorder.openStream(
+            id = id,
+            protocol = StreamProtocol.SOCKET_IO,
+        )
+        recorder.streamEvents(id) {
+            listOf(
+                StreamEvent(
+                    kind = StreamEventKind.MESSAGE,
+                    direction = StreamDirection.RECEIVED,
+                    name = "ORD-555",
+                    payload = """{"iban":"IR666"}""".encodeToByteArray(),
+                ),
+            )
+        }
+        recorder.complete(id, TaskCompletion())
+        store.awaitIdle()
+
+        val stored = directory.walk().filter { it.isFile }.joinToString("\n") { it.readText() }
+        assertContains(stored, "failed <private>")
+        listOf("ORD-111", "IR222", "ORD-333", "IR444", "ORD-555", "IR666").forEach {
+            assertFalse(it in stored, it)
+        }
     }
 
     @Test

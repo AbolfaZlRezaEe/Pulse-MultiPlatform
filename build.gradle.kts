@@ -15,7 +15,7 @@ val projectUrl = "https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform"
 
 allprojects {
     group = if (isJitPack) "com.github.AbolfaZlRezaEe.Pulse-MultiPlatform" else "org.abolestan.pulse"
-    version = providers.environmentVariable("VERSION").orNull ?: "1.0.0"
+    version = providers.environmentVariable("VERSION").orNull ?: "1.1.0"
 }
 
 subprojects {

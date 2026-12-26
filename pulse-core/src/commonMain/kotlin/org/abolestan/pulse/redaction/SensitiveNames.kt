@@ -1,8 +1,9 @@
 package org.abolestan.pulse.redaction
 
-class SensitiveNames(
-    names: Set<String>,
-    suffixes: Set<String> = SUFFIXES,
+class SensitiveNames private constructor(
+    private val exact: Array<List<String>>,
+    private val endings: Array<List<String>>,
+    val maxLength: Int,
 ) {
     companion object {
         private const val ASCII = 128
@@ -21,12 +22,29 @@ class SensitiveNames(
             "apikey",
             "jwt",
         )
+
+        private fun byLastCharacter(names: Set<String>): Array<List<String>> {
+            val normalized = names.map { name -> name.filter { it !in SKIPPED }.lowercase() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+            return Array(ASCII + 1) { code -> normalized.filter { minOf(it.last().code, ASCII) == code } }
+        }
     }
 
-    private val exact = byLastCharacter(names)
-    private val endings = byLastCharacter(suffixes)
+    constructor(
+        names: Set<String>,
+        suffixes: Set<String> = SUFFIXES,
+    ) : this(
+        exact = byLastCharacter(names),
+        endings = byLastCharacter(suffixes),
+        maxLength = ((names + suffixes).maxOfOrNull { it.length } ?: 0) * 2,
+    )
 
-    val maxLength: Int = (names + suffixes).maxOf { it.length } * 2
+    internal operator fun plus(other: SensitiveNames): SensitiveNames = SensitiveNames(
+        exact = Array(exact.size) { exact[it] + other.exact[it] },
+        endings = Array(endings.size) { endings[it] + other.endings[it] },
+        maxLength = maxOf(maxLength, other.maxLength),
+    )
 
     fun matches(name: String): Boolean = matches(name, 0, name.length)
 
@@ -36,7 +54,7 @@ class SensitiveNames(
         end: Int,
     ): Boolean {
         val last = lastCharacter(text, start, end)
-        if (last >= ASCII) return false
+        if (last < 0) return false
         return exact[last].any { remaining(it, text, start, end) == start } ||
             endings[last].any { isEnding(it, text, start, end) }
     }
@@ -80,11 +98,6 @@ class SensitiveNames(
     ): Int {
         var index = end - 1
         while (index >= start && text[index] in SKIPPED) index--
-        return if (index < start) ASCII else text[index].lowercaseChar().code
-    }
-
-    private fun byLastCharacter(names: Set<String>): Array<List<String>> {
-        val normalized = names.map { name -> name.filter { it !in SKIPPED }.lowercase() }.distinct()
-        return Array(ASCII) { code -> normalized.filter { it.last().code == code } }
+        return if (index < start) -1 else minOf(text[index].lowercaseChar().code, ASCII)
     }
 }

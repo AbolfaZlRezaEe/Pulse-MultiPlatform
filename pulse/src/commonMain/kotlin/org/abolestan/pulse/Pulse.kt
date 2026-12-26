@@ -22,6 +22,8 @@ import org.abolestan.pulse.platform.createInspectorPlatform
 import org.abolestan.pulse.recording.MqttRecording
 import org.abolestan.pulse.recording.SocketIoRecording
 import org.abolestan.pulse.recording.StreamRecording
+import org.abolestan.pulse.redaction.RedactionRules
+import org.abolestan.pulse.redaction.Redactor
 import org.abolestan.pulse.remote.RemoteLogger
 import org.abolestan.pulse.remote.RemoteSettingsStorage
 import org.abolestan.pulse.store.InspectorStore
@@ -53,7 +55,14 @@ object Pulse {
         )
     }
 
-    val recorder: NetworkRecorder by lazy { NetworkRecorder(store) }
+    private val redactor = Redactor()
+
+    val recorder: NetworkRecorder by lazy {
+        NetworkRecorder(
+            store = store,
+            redactor = redactor,
+        )
+    }
 
     val remoteLogger: RemoteLogger by lazy {
         RemoteLogger(
@@ -70,6 +79,12 @@ object Pulse {
         get() = CallSiteFilter.ignoredPackages
         set(value) {
             CallSiteFilter.ignoredPackages = value
+        }
+
+    var redactionRules: RedactionRules
+        get() = redactor.rules
+        set(value) {
+            redactor.rules = value
         }
 
     private val _isOpen = MutableStateFlow(false)
