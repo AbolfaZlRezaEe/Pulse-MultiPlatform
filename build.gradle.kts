@@ -10,10 +10,10 @@ plugins {
 }
 
 val isJitPack = providers.environmentVariable("JITPACK").orNull == "true"
-val projectUrl = "https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform"
+val projectUrl = "https://github.com/AbolfaZlRezaEe/Pulsios"
 
 allprojects {
-    group = if (isJitPack) "com.github.AbolfaZlRezaEe.Pulse-MultiPlatform" else "org.abolestan.pulse"
+    group = if (isJitPack) "com.github.AbolfaZlRezaEe.Pulsios" else "org.abolestan.pulsios"
     version = providers.environmentVariable("VERSION").orNull ?: "1.0.0"
 }
 

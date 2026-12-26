@@ -1,8 +1,8 @@
-# Pulse Multiplatform
+# Pulsios
 
-<img src="docs/banners/hero.jpg" alt="Pulse Multiplatform">
+<img src="docs/banners/hero.jpg" alt="Pulsios">
 
-**[Website](https://abolfazlrezaee.github.io/Pulse-MultiPlatform/)** · **[Screenshots](SCREENSHOTS.md)**
+**[Website](https://abolfazlrezaee.github.io/Pulsios/)** · **[Screenshots](SCREENSHOTS.md)**
 
 An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulse archive) and remote logging to Pulse Pro.
 
@@ -31,74 +31,78 @@ dependencyResolutionManagement {
 }
 ```
 
-Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
+Modules: `pulsios`, `pulsios-noop`, `pulsios-ktor`, `pulsios-ktor-noop`. Most apps need only `pulsios`, or `pulsios-noop` for release builds. Add `pulsios-ktor`, or `pulsios-ktor-noop` for release builds, to record Ktor clients. `pulsios` and `pulsios-noop` do not depend on Ktor.
 
 ```
-com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.0.0
+com.github.AbolfaZlRezaEe.Pulsios:<module>:1.0.0
 ```
 
 ### Debug and release
 
-`pulse-noop` and `pulse-ktor-noop` have the same entry points and do nothing. Never put a module and its `noop` on one classpath.
+`pulsios-noop` and `pulsios-ktor-noop` have the same entry points and do nothing. Never put a module and its `noop` on one classpath.
 
 Android app:
 
 ```kotlin
 dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios:1.0.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-noop:1.0.0")
 
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-ktor:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-ktor-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor:1.0.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor-noop:1.0.0")
 }
 ```
 
 Kotlin Multiplatform module (iOS and desktop have no build types, so choose with a property):
 
 ```kotlin
-val isPulseEnabled = providers.gradleProperty("pulse").orNull == "true"
-val pulse = if (isPulseEnabled) "pulse" else "pulse-noop"
-val pulseKtor = if (isPulseEnabled) "pulse-ktor" else "pulse-ktor-noop"
+val isPulsiosEnabled = providers.gradleProperty("pulsios").orNull == "true"
+val pulsios = if (isPulsiosEnabled) "pulsios" else "pulsios-noop"
+val pulsiosKtor = if (isPulsiosEnabled) "pulsios-ktor" else "pulsios-ktor-noop"
 
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
-            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulseKtor:1.0.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsiosKtor:1.0.0")
         }
     }
 }
 ```
 
-`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `PulseKtor`, `IosUrlSessionCapture`, `Pulse.log`, `Pulse.isStarted` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
+`PulsiosWindow`, `pulsiosViewController`, `PulsiosScreen`, `addPulsios`, `PulsiosKtor`, `IosUrlSessionCapture`, `Pulsios.log`, `Pulsios.isStarted` and the recording APIs exist in both. `Pulsios.store`, `Pulsios.recorder`, `Pulsios.remoteLogger`, `Pulsios.platform` and `Pulsios.delegate` exist only in `pulsios`.
 
 ## Usage
+
+There is nothing to start. Pulsios starts itself, once and thread safely, the first time you use any of these: `addPulsios()`, `pulsiosInterceptor()`, `install(PulsiosKtor)`, `IosUrlSessionCapture.install`, `IosNetworkCapture.start`, `Pulsios.log`, `Pulsios.reportDecodingFailure`, `Pulsios.recordSocketIo`, `Pulsios.recordMqtt`, or when the inspector is opened. On Android it also starts with your app, and processes without a `Context` record nothing.
+
+`Pulsios.start()` is optional. Call it to record crashes and remote logging from launch, before the first use.
 
 ### Common
 
 ```kotlin
-Pulse.log(
+Pulsios.log(
     level = LogLevel.ERROR,
     label = "Auth",
     message = "Token refresh failed",
     throwable = error,
 )
 
-Pulse.reportDecodingFailure(method = "GET", url = url, cause = error)
+Pulsios.reportDecodingFailure(method = "GET", url = url, cause = error)
 
-Pulse.ignoredCallSitePackages = setOf("com.example.logger")
+Pulsios.ignoredCallSitePackages = setOf("com.example.logger")
 ```
 
-`ignoredCallSitePackages` skips your logging wrapper when Pulse works out where a message came from. Pass the wrapper's `Throwable()` as `callSite`.
+`ignoredCallSitePackages` skips your logging wrapper when Pulsios works out where a message came from. Pass the wrapper's `Throwable()` as `callSite`.
 
-Show the inspector anywhere in Compose with `PulseScreen(onClose = { })`.
+Show the inspector anywhere in Compose with `PulsiosScreen(onClose = { })`.
 
 ### Redaction
 
-Common sensitive headers, query and body fields, and URL credentials are hidden by default. In log messages, metadata and crashes, emails, JWTs and bearer tokens are hidden too, wherever they appear. In bodies, URLs and headers a value is hidden by its name, so add a pattern for anything else. Add your own rules before or after `Pulse.start()`:
+Common sensitive headers, query and body fields, and URL credentials are hidden by default. In log messages, metadata and crashes, emails, JWTs and bearer tokens are hidden too, wherever they appear. In bodies, URLs and headers a value is hidden by its name, so add a pattern for anything else. Add your own rules at any time:
 
 ```kotlin
-Pulse.redactionRules = RedactionRules(
+Pulsios.redactionRules = RedactionRules(
     headers = setOf("X-Device-Id"),
     fields = setOf("iban"),
     patterns = listOf(Regex("ORD-\\d+")),
@@ -110,7 +114,7 @@ Pulse.redactionRules = RedactionRules(
 
 ### Android
 
-Pulse starts by itself and adds a notification and a launcher shortcut.
+Pulsios starts with your app and adds a notification and a launcher shortcut.
 
 Record your HTTP client as shown in [Capture](#capture).
 
@@ -118,17 +122,16 @@ Record your HTTP client as shown in [Capture](#capture).
 
 ```kotlin
 fun main() {
-    PulseDesktop.applicationName = "My App"
-    Pulse.start()
+    PulsiosDesktop.applicationName = "My App"
 
     application {
-        var isPulseVisible by remember { mutableStateOf(true) }
-        PulseWindow(isVisible = isPulseVisible, onCloseRequest = { isPulseVisible = false })
+        var isPulsiosVisible by remember { mutableStateOf(true) }
+        PulsiosWindow(isVisible = isPulsiosVisible, onCloseRequest = { isPulsiosVisible = false })
     }
 }
 ```
 
-Set `PulseDesktop.applicationName` or `PulseDesktop.directory` before `Pulse.start()`. The default storage is `~/Library/Caches/<name>/pulse` on macOS, `$XDG_CACHE_HOME/<name>/pulse` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulse` on Windows. Record your HTTP client as shown in [Capture](#capture).
+Set `PulsiosDesktop.applicationName` or `PulsiosDesktop.directory` first in `main`, before anything that starts Pulsios. The default storage is `~/Library/Caches/<name>/pulsios` on macOS, `$XDG_CACHE_HOME/<name>/pulsios` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulsios` on Windows. Record your HTTP client as shown in [Capture](#capture).
 
 ### iOS
 
@@ -137,16 +140,16 @@ Export the library from your shared framework:
 ```kotlin
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
-        export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+        export("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
     }
 }
 
 sourceSets.commonMain.dependencies {
-    api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+    api("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
 }
 ```
 
-`pulse` is the variable from the Debug and release snippet above.
+`pulsios` is the variable from the Debug and release snippet above.
 
 Then from Swift (`Shared` is your framework name):
 
@@ -154,13 +157,11 @@ Then from Swift (`Shared` is your framework name):
 import Shared
 import SwiftUI
 
-Pulse.shared.start()
-
-struct PulseView: UIViewControllerRepresentable {
+struct PulsiosView: UIViewControllerRepresentable {
     let onClose: () -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        PulseViewControllerKt.pulseViewController(onClose: onClose)
+        PulsiosViewControllerKt.pulsiosViewController(onClose: onClose)
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
@@ -173,11 +174,11 @@ Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to 
 
 | Your client | Attach with | Platforms |
 |---|---|---|
-| OkHttp | `addPulse()` | Android, desktop |
-| Ktor, any engine | `install(PulseKtor)` | Android, desktop, iOS |
+| OkHttp | `addPulsios()` | Android, desktop |
+| Ktor, any engine | `install(PulsiosKtor)` | Android, desktop, iOS |
 | `URLSession`, or Ktor's Darwin engine | `IosUrlSessionCapture.install(configuration)` | iOS |
 
-Requests are recorded only after `Pulse.start()`. On Android that happens by itself, in the main process only; other processes are not recorded.
+Attaching a client starts Pulsios. On Android only the main process is recorded.
 
 Use any of them, or combine them: each request is still recorded once.
 
@@ -185,7 +186,7 @@ Use any of them, or combine them: each request is still recorded once.
 
 ```kotlin
 val client = OkHttpClient.Builder()
-    .addPulse()
+    .addPulsios()
     .build()
 ```
 
@@ -195,18 +196,18 @@ This records timing, connection details and WebSocket frames.
 
 ```kotlin
 val client = HttpClient(engine) {
-    install(PulseKtor)
+    install(PulsiosKtor)
 }
 ```
 
 It records requests, responses, headers, bodies, errors, cancellation, timing, server sent events and WebSocket frames. Every redirect and retry is its own entry. Bodies are streamed through, not buffered. A body over 8 MB is delivered as usual but not stored.
 
-On the OkHttp engine with `addPulse()`, and on the Darwin engine with `IosUrlSessionCapture`, the lower layer records the call, with its connection details, and the plugin stays out of the way. This is matched by method and URL, so a plain `URLSession` or OkHttp call to the same URL, made while the Ktor call waits for its response, can take the other one's entry.
+On the OkHttp engine with `addPulsios()`, and on the Darwin engine with `IosUrlSessionCapture`, the lower layer records the call, with its connection details, and the plugin stays out of the way. This is matched by method and URL, so a plain `URLSession` or OkHttp call to the same URL, made while the Ktor call waits for its response, can take the other one's entry.
 
 Limits:
 
 - Gzip bodies are stored decoded. A body in another encoding is stored only when the client already decoded it, because a compressed body cannot be redacted.
-- The OkHttp engine is recognised by its class name. If you minify a build that contains Pulse and use both `addPulse()` and `PulseKtor`, add `-keepnames class io.ktor.client.engine.okhttp.OkHttpEngine`, or calls are recorded twice.
+- The OkHttp engine is recognised by its class name. If you minify a build that contains Pulsios and use both `addPulsios()` and `PulsiosKtor`, add `-keepnames class io.ktor.client.engine.okhttp.OkHttpEngine`, or calls are recorded twice.
 - Connection details such as DNS and TLS are not available to a Ktor plugin.
 - Code that reads WebSocket frames with `select` and `onReceive` on a raw session is not recorded.
 
@@ -260,6 +261,19 @@ let id = IosNetworkCapture.shared.start(
 ```
 
 Finish it with `IosNetworkCapture.shared.complete(id:...)`. Use `eventStream(id:statusCode:headers:)` and `webSocket(id:url:)` for streams. Do not also report a request that is captured automatically.
+
+## App icon
+
+Pulsios uses its own icon for what it adds to your app and leaves your app icon alone:
+
+| Platform | Where the Pulsios logo appears |
+|---|---|
+| Android | Inspector launcher shortcut, inspector activity and its recents entry, notification small icon, in-app header |
+| Windows, Linux | `PulsiosWindow` title bar and taskbar (unless you pass `iconImages`), in-app header |
+| macOS | In-app header. The dock icon stays yours |
+| iOS | In-app header. A library cannot set the host app icon |
+
+Ready-made files are in `branding/`: SVG, a 1024 px PNG, `pulsios.ico` and `pulsios.icns`.
 
 ## License
 

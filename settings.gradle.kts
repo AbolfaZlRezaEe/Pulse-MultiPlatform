@@ -14,8 +14,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Pulse-MultiPlatform"
-include(":pulse")
-include(":pulse-noop")
-include(":pulse-ktor")
-include(":pulse-ktor-noop")
+rootProject.name = "Pulsios"
+include(":pulsios")
+include(":pulsios-noop")
+include(":pulsios-ktor")
+include(":pulsios-ktor-noop")
