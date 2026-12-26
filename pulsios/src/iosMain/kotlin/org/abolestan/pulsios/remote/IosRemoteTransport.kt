@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import okio.IOException
 import platform.Network._nw_parameters_configure_protocol_default_configuration
-import platform.Network._nw_parameters_configure_protocol_disable
 import platform.Network.nw_browse_descriptor_create_bonjour_service
 import platform.Network.nw_browse_descriptor_set_include_txt_record
 import platform.Network.nw_browse_result_copy_endpoint
@@ -33,10 +32,13 @@ import platform.Network.nw_error_get_error_code
 import platform.Network.nw_error_get_error_domain
 import platform.Network.nw_error_domain_dns
 import platform.Network.nw_error_t
+import platform.Network.nw_parameters_copy_default_protocol_stack
 import platform.Network.nw_parameters_create
 import platform.Network.nw_parameters_create_secure_tcp
 import platform.Network.nw_parameters_set_include_peer_to_peer
 import platform.Network.nw_parameters_t
+import platform.Network.nw_protocol_stack_set_transport_protocol
+import platform.Network.nw_tcp_create_options
 import platform.Network.nw_tls_copy_sec_protocol_options
 import platform.Network.nw_txt_record_access_key
 import platform.Security.TLS_PSK_WITH_AES_128_GCM_SHA256
@@ -103,12 +105,7 @@ internal class IosRemoteTransport(
     }
 
     private fun parameters(key: ByteArray?): nw_parameters_t {
-        if (key == null) {
-            return nw_parameters_create_secure_tcp(
-                _nw_parameters_configure_protocol_disable,
-                _nw_parameters_configure_protocol_default_configuration,
-            )
-        }
+        if (key == null) return plainParameters()
         val parameters = nw_parameters_create_secure_tcp(
             { options ->
                 val security = nw_tls_copy_sec_protocol_options(options)
@@ -117,6 +114,14 @@ internal class IosRemoteTransport(
             },
             _nw_parameters_configure_protocol_default_configuration,
         )
+        nw_parameters_set_include_peer_to_peer(parameters, true)
+        return parameters
+    }
+
+    private fun plainParameters(): nw_parameters_t {
+        val parameters = nw_parameters_create()
+        val stack = nw_parameters_copy_default_protocol_stack(parameters)
+        nw_protocol_stack_set_transport_protocol(stack, nw_tcp_create_options())
         nw_parameters_set_include_peer_to_peer(parameters, true)
         return parameters
     }
