@@ -29,7 +29,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 class OkHttpRecorder(
-    private val recorder: () -> NetworkRecorder,
+    private val recorder: () -> NetworkRecorder?,
 ) : Interceptor, EventListener.Factory {
     private companion object {
         const val ERROR_DOMAIN = "java.io"
@@ -54,7 +54,7 @@ class OkHttpRecorder(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val recorder = recorder()
+        val recorder = recorder() ?: return chain.proceed(request)
         val state = calls[chain.call()] ?: OkHttpCall()
         val isUpload = request.body?.contentType()?.type == MULTIPART
         val taskType = when {
@@ -172,7 +172,7 @@ class OkHttpRecorder(
     ): Response? {
         val socket = response.socket
         if (socket == null || !isWebSocket(request)) return null
-        val recorder = recorder()
+        val recorder = recorder() ?: return null
         val traffic = WebSocketTraffic(
             recorder = recorder,
             id = id,
@@ -211,7 +211,7 @@ class OkHttpRecorder(
             state.current = TransactionRecord(request = RequestRecord(url = "", method = ""))
         }
         val transactions = state.transactions.toList()
-        recorder().complete(id) {
+        recorder()?.complete(id) {
             completion(
                 state = state,
                 recorded = transactions,

@@ -1,6 +1,12 @@
 package org.abolestan.pulse
 
 import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.abolestan.pulse.model.LogLevel
 import java.io.File
 import java.nio.file.Files
@@ -54,6 +60,31 @@ class EntryPointTest {
 
         runBlocking { Pulse.store.awaitIdle() }
 
+        assertTrue(Pulse.store.snapshot.value.tasks.isEmpty())
+    }
+
+    @Test
+    fun `call before start outcome should pass through without a record`() {
+        val client = OkHttpClient.Builder()
+            .addPulse()
+            .addInterceptor { chain ->
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body("done".toResponseBody("text/plain".toMediaType()))
+                    .build()
+            }
+            .build()
+
+        val body = client.newCall(Request.Builder().url("https://example.com/api").build())
+            .execute()
+            .use { it.body.string() }
+
+        runBlocking { Pulse.store.awaitIdle() }
+
+        assertEquals("done", body)
         assertTrue(Pulse.store.snapshot.value.tasks.isEmpty())
     }
 }

@@ -10,6 +10,8 @@ import org.abolestan.pulse.redaction.RedactionRules
 object Pulse {
     const val IS_AVAILABLE: Boolean = false
 
+    val isStarted: Boolean = false
+
     val isOpen: StateFlow<Boolean> = MutableStateFlow(false)
 
     var ignoredCallSitePackages: Set<String> = emptySet()

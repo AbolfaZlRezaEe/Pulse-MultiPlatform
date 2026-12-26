@@ -5,7 +5,7 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import org.abolestan.pulse.capture.OkHttpRecorder
 
-private val okHttpRecorder by lazy { OkHttpRecorder { Pulse.recorder } }
+private val okHttpRecorder by lazy { OkHttpRecorder { if (Pulse.isStarted) Pulse.recorder else null } }
 
 fun pulseInterceptor(): Interceptor = okHttpRecorder
 

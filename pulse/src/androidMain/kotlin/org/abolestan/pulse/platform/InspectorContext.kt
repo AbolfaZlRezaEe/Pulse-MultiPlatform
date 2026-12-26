@@ -6,4 +6,7 @@ import android.content.Context
 @SuppressLint("StaticFieldLeak")
 object InspectorContext {
     lateinit var application: Context
+
+    internal val isReady: Boolean
+        get() = ::application.isInitialized
 }

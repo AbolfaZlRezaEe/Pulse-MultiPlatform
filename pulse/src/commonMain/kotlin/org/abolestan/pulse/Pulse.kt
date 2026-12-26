@@ -19,6 +19,7 @@ import org.abolestan.pulse.model.stream.StreamProtocol
 import org.abolestan.pulse.model.TaskType
 import org.abolestan.pulse.platform.InspectorPlatform
 import org.abolestan.pulse.platform.createInspectorPlatform
+import org.abolestan.pulse.platform.isPlatformReady
 import org.abolestan.pulse.recording.MqttRecording
 import org.abolestan.pulse.recording.SocketIoRecording
 import org.abolestan.pulse.recording.StreamRecording
@@ -92,7 +93,8 @@ object Pulse {
 
     private var openCount = 0
     @Volatile
-    private var isStarted = false
+    var isStarted: Boolean = false
+        private set
 
     internal fun opened() {
         openCount++
@@ -105,7 +107,7 @@ object Pulse {
     }
 
     fun start() {
-        if (isStarted) return
+        if (isStarted || !isPlatformReady()) return
         isStarted = true
         store
         installCrashCapture(::crashed)
@@ -124,6 +126,7 @@ object Pulse {
         throwable: Throwable? = null,
         callSite: Throwable? = null,
     ) {
+        if (!isPlatformReady()) return
         recorder.log(
             LogRecord(
                 level = level,
