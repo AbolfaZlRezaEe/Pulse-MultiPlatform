@@ -159,13 +159,14 @@ private fun DeviceRow(
                 style = textStyle(size = 12, color = colors.secondary),
                 maxLines = 2,
             )
-        }
-        if (controller.selectedDeviceId == device.id) {
-            ActionButton(
-                text = stringResource(Res.string.inspector_link_unpair),
-                isProminent = false,
-                onClick = { controller.unpairClicked(device) },
-            )
+            if (controller.selectedDeviceId == device.id) {
+                ActionButton(
+                    text = stringResource(Res.string.inspector_link_unpair),
+                    isProminent = false,
+                    onClick = { controller.unpairClicked(device) },
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
         }
     }
 }

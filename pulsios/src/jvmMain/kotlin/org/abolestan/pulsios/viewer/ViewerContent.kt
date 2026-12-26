@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -86,6 +87,11 @@ private fun Selection(
     val files by controller.files.files.collectAsState()
     val file = files.firstOrNull { it.id == controller.selectedFileId }
     val device = state.devices.firstOrNull { it.id == controller.selectedDeviceId }
+    val isNothingSelected = controller.selectedDeviceId == null && controller.selectedFileId == null
+    val firstDeviceId = state.devices.firstOrNull()?.id
+    LaunchedEffect(isNothingSelected, firstDeviceId) {
+        if (isNothingSelected) firstDeviceId?.let(controller::deviceSelected)
+    }
     when {
         file != null -> key(file.id) { Console(file.store, platform, file.sessionIds) }
         device != null -> key(device.id, device.sessionId) {
