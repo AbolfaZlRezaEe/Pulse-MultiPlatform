@@ -42,8 +42,11 @@ internal class SecureChannel private constructor(
         }
     }
 
-    suspend fun receive(): ViewerMessage {
-        val frame = frames.read(ViewerProtocol.FRAME_LIMIT)
+    suspend fun receive(
+        limit: Int = ViewerProtocol.FRAME_LIMIT,
+        silenceMillis: Long? = null,
+    ): ViewerMessage {
+        val frame = frames.read(limit, silenceMillis)
         val plain = receiving.decryptWithIv(LinkCrypto.iv(received++), frame)
         return ViewerProtocol.json.decodeFromString(ViewerMessage.serializer(), plain.decodeToString())
     }

@@ -19,9 +19,10 @@ internal class DeviceHandshake(
         val nonce = LinkCrypto.nonce()
         exchange.send(HandshakeMessage.Pair(Base64.encode(LinkCrypto.commitment(keys.publicKey, nonce))))
         val reply = exchange.receive() as? HandshakeMessage.PairReply ?: throw LinkException("Pairing refused", true)
+        val opening = exchange.hash()
         exchange.send(HandshakeMessage.Reveal(Base64.encode(keys.publicKey), Base64.encode(nonce)))
         val secret = LinkCrypto.sharedSecret(keys, Base64.decode(reply.publicKey))
-        val transcript = exchange.hash()
+        val transcript = LinkCrypto.hash(opening, keys.publicKey, nonce)
         return LinkSession(
             channel = SecureChannel.create(exchange.frames, secret, transcript, isDevice = true),
             pairingKey = LinkCrypto.derive(secret, transcript, "pairing"),

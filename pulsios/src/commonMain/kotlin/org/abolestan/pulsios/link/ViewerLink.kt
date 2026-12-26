@@ -3,6 +3,7 @@ package org.abolestan.pulsios.link
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -39,10 +40,11 @@ internal class ViewerLink(
         val PROBE_TIMEOUT = 3.seconds
         val FOUND_LIFETIME = 20.seconds
         val RETRY_INTERVAL = 3.seconds
+        val REFUSED_RETRY_INTERVAL = 30.seconds
         const val ADDRESS_LIMIT = 8
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, _ -> })
     private val storage = LinkStorage(environment.vault)
     private val _state = MutableStateFlow(ViewerLinkState())
     val state: StateFlow<ViewerLinkState> = _state.asStateFlow()
@@ -230,6 +232,7 @@ internal class ViewerLink(
         while (true) {
             val paired = settings.viewers.firstOrNull { it.id == viewerId } ?: return
             val viewer = found[viewerId] ?: return
+            var retryInterval = RETRY_INTERVAL
             try {
                 connect(viewer, paired)
             } catch (cancellation: CancellationException) {
@@ -237,9 +240,10 @@ internal class ViewerLink(
                 status(viewerId, ViewerStatus.OFFLINE)
             } catch (error: Exception) {
                 val isRefused = error is LinkException && error.isRefused
+                if (isRefused) retryInterval = REFUSED_RETRY_INTERVAL
                 status(viewerId, if (isRefused) ViewerStatus.REFUSED else ViewerStatus.OFFLINE)
             }
-            delay(RETRY_INTERVAL)
+            delay(retryInterval)
         }
     }
 
@@ -328,7 +332,8 @@ internal class ViewerLink(
                 _state.update { it.copy(pairing = PairingPrompt(viewer.name, link.code)) }
                 coroutineScope {
                     val confirmation = launch {
-                        if (link.channel.receive() != ViewerMessage.Confirm) throw LinkException("Pairing rejected")
+                        val message = link.channel.receive(ViewerProtocol.PAIRING_FRAME_LIMIT)
+                        if (message != ViewerMessage.Confirm) throw LinkException("Pairing rejected")
                     }
                     answer.await()
                     link.channel.send(ViewerMessage.Confirm)

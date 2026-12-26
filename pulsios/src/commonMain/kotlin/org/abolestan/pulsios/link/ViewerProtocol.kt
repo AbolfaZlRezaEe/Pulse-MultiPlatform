@@ -7,6 +7,7 @@ internal object ViewerProtocol {
     const val SERVICE_TYPE = "_pulsios._tcp"
     const val DEFAULT_PORT = 47_632
     const val HANDSHAKE_FRAME_LIMIT = 4_096
+    const val PAIRING_FRAME_LIMIT = 65_536
     const val FRAME_LIMIT = 24 * 1_048_576
     const val BODY_LIMIT = 16 * 1_048_576
     const val NAME_LIMIT = 80

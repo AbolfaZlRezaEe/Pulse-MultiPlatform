@@ -18,7 +18,7 @@ internal class HandshakeFrames(
         return decode(frame)
     }
 
-    suspend fun hash(vararg extra: ByteArray): ByteArray = LinkCrypto.hash(*transcript.toTypedArray(), *extra)
+    suspend fun hash(): ByteArray = LinkCrypto.hash(*transcript.toTypedArray())
 
     private fun encode(message: HandshakeMessage): ByteArray =
         ViewerProtocol.json.encodeToString(HandshakeMessage.serializer(), message).encodeToByteArray()

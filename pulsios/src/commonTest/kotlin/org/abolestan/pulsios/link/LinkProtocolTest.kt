@@ -3,6 +3,7 @@ package org.abolestan.pulsios.link
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
+import okio.Buffer
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -135,6 +136,26 @@ class LinkProtocolTest {
 
             assertTrue(viewer.await().isFailure)
         }
+    }
+
+    @Test
+    fun `padded reveal outcome should not change the code`() = runTest {
+        val pipes = PipePair()
+        pipes.device.transform = { frame ->
+            val text = frame.copyOfRange(4, frame.size).decodeToString()
+            if ("\"reveal\"" in text) {
+                val padded = "{\"padding\":\"1\"," + text.drop(1) + " "
+                val content = padded.encodeToByteArray()
+                listOf(Buffer().writeInt(content.size).write(content).readByteArray())
+            } else {
+                listOf(frame)
+            }
+        }
+
+        val (device, viewer) = paired(pipes)
+
+        assertEquals(device.code, viewer.code)
+        assertContentEquals(device.pairingKey, viewer.pairingKey)
     }
 
     @Test

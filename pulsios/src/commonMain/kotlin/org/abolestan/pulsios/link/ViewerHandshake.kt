@@ -24,14 +24,16 @@ internal class ViewerHandshake(
                 nonce = Base64.encode(LinkCrypto.nonce()),
             ),
         )
+        val opening = exchange.hash()
         val reveal = exchange.receive() as? HandshakeMessage.Reveal ?: throw LinkException("Pairing stopped")
         val publicKey = Base64.decode(reveal.publicKey)
-        val commitment = LinkCrypto.commitment(publicKey, Base64.decode(reveal.nonce))
+        val nonce = Base64.decode(reveal.nonce)
+        val commitment = LinkCrypto.commitment(publicKey, nonce)
         if (!LinkCrypto.matches(commitment, Base64.decode(request.commitment))) {
             throw LinkException("Commitment does not match")
         }
         val secret = LinkCrypto.sharedSecret(keys, publicKey)
-        val transcript = exchange.hash()
+        val transcript = LinkCrypto.hash(opening, publicKey, nonce)
         return LinkSession(
             channel = SecureChannel.create(exchange.frames, secret, transcript, isDevice = false),
             pairingKey = LinkCrypto.derive(secret, transcript, "pairing"),

@@ -51,6 +51,8 @@ internal class ViewerServer(
         const val CONNECTION_LIMIT = 32
         const val REQUEST_LIMIT = 3
         const val PAIR_ATTEMPTS = 6
+        const val TOTAL_PAIR_ATTEMPTS = 20
+        const val ANY_HOST = ""
         const val FAILED_ATTEMPTS = 20
         const val DEVICE_LIMIT = 64
     }
@@ -60,6 +62,7 @@ internal class ViewerServer(
     private val advertiser = ViewerAdvertiser()
     private val connections = AtomicInteger()
     private val pairAttempts = AttemptLimiter(PAIR_ATTEMPTS)
+    private val totalPairAttempts = AttemptLimiter(TOTAL_PAIR_ATTEMPTS)
     private val failures = AttemptLimiter(FAILED_ATTEMPTS)
     private val online = HashMap<String, Job>()
     private val channels = HashMap<String, SecureChannel>()
@@ -193,18 +196,22 @@ internal class ViewerServer(
         handshake: ViewerHandshake,
         request: HandshakeMessage.Pair,
     ) {
-        if (!pairAttempts.allows(host) || answers.size >= REQUEST_LIMIT) {
+        val isAllowed = pairAttempts.allows(host) && totalPairAttempts.allows(ANY_HOST)
+        if (!isAllowed || answers.size >= REQUEST_LIMIT) {
             handshake.refuse()
             return
         }
         pairAttempts.record(host)
+        totalPairAttempts.record(ANY_HOST)
         val requestId = Uuid.random().toString()
         val answer = CompletableDeferred<Boolean>()
         answers[requestId] = answer
         try {
             withTimeout(ViewerProtocol.PAIRING_TIMEOUT_MILLIS) {
-                val link = handshake.pair(request)
-                val introduction = introduction(link)
+                val (link, introduction) = withTimeout(ViewerProtocol.HANDSHAKE_TIMEOUT_MILLIS) {
+                    val link = handshake.pair(request)
+                    link to introduction(link)
+                }
                 val session = introduction.session
                 _state.update {
                     it.copy(
@@ -219,7 +226,8 @@ internal class ViewerServer(
                 }
                 coroutineScope {
                     val confirmation = launch {
-                        if (link.channel.receive() != ViewerMessage.Confirm) throw LinkException("Pairing rejected")
+                        val message = link.channel.receive(ViewerProtocol.PAIRING_FRAME_LIMIT)
+                        if (message != ViewerMessage.Confirm) throw LinkException("Pairing rejected")
                     }
                     if (!answer.await()) throw LinkException("Pairing rejected")
                     confirmation.join()
@@ -247,7 +255,6 @@ internal class ViewerServer(
     ) {
         val device = settings.devices.firstOrNull { it.id == request.deviceId }
         if (device == null) {
-            failures.record(host)
             handshake.refuse()
             return
         }
@@ -260,7 +267,8 @@ internal class ViewerServer(
     }
 
     private suspend fun introduction(link: LinkSession): ViewerMessage.Introduce {
-        val message = link.channel.receive() as? ViewerMessage.Introduce ?: throw LinkException("No introduction")
+        val message = link.channel.receive(ViewerProtocol.PAIRING_FRAME_LIMIT) as? ViewerMessage.Introduce
+            ?: throw LinkException("No introduction")
         if (!ViewerProtocol.isIdentifier(message.deviceId) || !ViewerProtocol.isIdentifier(message.session.id)) {
             throw LinkException("Invalid identifier", true)
         }
@@ -292,7 +300,7 @@ internal class ViewerServer(
             store.awaitIdle()
             channel.send(have(store))
             while (true) {
-                val message = withTimeout(ViewerProtocol.SILENCE_TIMEOUT_MILLIS) { channel.receive() }
+                val message = channel.receive(silenceMillis = ViewerProtocol.SILENCE_TIMEOUT_MILLIS)
                 when (message) {
                     is ViewerMessage.Task -> mirror(store, message.task)
                     is ViewerMessage.Message -> {
