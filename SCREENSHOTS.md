@@ -1,6 +1,6 @@
 # Screenshots
 
-Every banner frames the running app with fake sample data. None of the traffic is real. The unframed captures are in `docs/screenshots/`.
+Every banner frames the running Pulsios inspector with fake sample data. None of the traffic is real. The unframed captures are in `docs/screenshots/`.
 
 ## Android
 
