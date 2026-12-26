@@ -35,6 +35,7 @@ class NetworkRecorder internal constructor(
     }
 
     private val decodingErrorParser = DecodingErrorParser()
+    private val bodyDecoder = BodyDecoder(store.configuration.bodySizeLimit)
     private val pendingDecodingErrors = mutableMapOf<String, DecodingErrorRecord>()
 
     val bodySizeLimit: Long = store.configuration.bodySizeLimit
@@ -161,16 +162,24 @@ class NetworkRecorder internal constructor(
     ): NetworkTaskRecord {
         val response = completion.response?.let(redactor::response)
         val currentRequest = completion.currentRequest?.let(redactor::request)
+        val requestData = bodyDecoder.decode(
+            data = completion.requestBody,
+            headers = (completion.currentRequest ?: task.originalRequest).headers,
+        )?.takeIf { it.isNotEmpty() }
+        val responseData = bodyDecoder.decode(
+            data = completion.responseBody,
+            headers = completion.response?.headers.orEmpty(),
+        )?.takeIf { it.isNotEmpty() }
         val requestBody = saveBody(
             task = task,
             suffix = REQUEST_SUFFIX,
-            data = completion.requestBody,
+            data = requestData,
             contentType = currentRequest?.contentType ?: task.originalRequest.contentType,
         )
         val responseBody = saveBody(
             task = task,
             suffix = RESPONSE_SUFFIX,
-            data = completion.responseBody,
+            data = responseData,
             contentType = response?.contentType,
         )
         val isFailure = completion.error != null || (response?.statusCode ?: 0) >= STATUS_ERROR_THRESHOLD
@@ -187,10 +196,10 @@ class NetworkRecorder internal constructor(
             durationMillis = completion.metrics?.let { it.taskEnd - it.taskStart }
                 ?: (finishedAt - task.createdAt),
             requestBody = requestBody,
-            requestBodySize = completion.requestBodySize,
+            requestBodySize = requestData?.size?.toLong() ?: completion.requestBodySize,
             responseBody = responseBody,
-            responseBodySize = completion.responseBodySize,
-            metrics = completion.metrics?.let(::redacted),
+            responseBodySize = responseData?.size?.toLong() ?: completion.responseBodySize,
+            metrics = completion.metrics?.let { redacted(it, responseData?.size?.toLong()) },
             isFromCache = completion.isFromCache,
         )
         val decodingError = pendingDecodingErrors.remove(task.id) ?: return finished
@@ -220,14 +229,30 @@ class NetworkRecorder internal constructor(
         )
     }
 
-    private fun redacted(metrics: MetricsRecord): MetricsRecord = metrics.copy(
-        transactions = metrics.transactions.map { transaction ->
-            transaction.copy(
-                request = redactor.request(transaction.request),
-                response = transaction.response?.let(redactor::response),
-            )
-        },
-    )
+    private fun redacted(
+        metrics: MetricsRecord,
+        decodedSize: Long?,
+    ): MetricsRecord {
+        val lastIndex = metrics.transactions.lastIndex
+        return metrics.copy(
+            transactions = metrics.transactions.mapIndexed { index, transaction ->
+                val transferSize = transaction.transferSize
+                transaction.copy(
+                    request = redactor.request(transaction.request),
+                    response = transaction.response?.let(redactor::response),
+                    transferSize = if (
+                        index == lastIndex &&
+                        decodedSize != null &&
+                        decodedSize > transferSize.responseBodyBytesAfterDecoding
+                    ) {
+                        transferSize.copy(responseBodyBytesAfterDecoding = decodedSize)
+                    } else {
+                        transferSize
+                    },
+                )
+            },
+        )
+    }
 
     private fun saveBody(
         task: NetworkTaskRecord,

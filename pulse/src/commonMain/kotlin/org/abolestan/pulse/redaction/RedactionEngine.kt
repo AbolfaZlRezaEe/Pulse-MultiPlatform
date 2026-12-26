@@ -63,12 +63,14 @@ internal class RedactionEngine(
     )
 
     private fun queryItems(url: String): String {
-        val queryStart = url.indexOf('?')
-        if (queryStart < 0) return url
-        val fragmentStart = url.indexOf('#', queryStart).takeIf { it >= 0 } ?: url.length
-        val query = url.substring(queryStart + 1, fragmentStart)
-        return url.substring(0, queryStart + 1) + pairs(query, Redactor.PRIVATE_QUERY_VALUE) +
-            url.substring(fragmentStart)
+        val address = url.substringBefore('#')
+        val query = address.substringAfter('?', "")
+        val redacted = if (query.isEmpty()) {
+            address
+        } else {
+            address.substringBefore('?') + "?" + pairs(query, Redactor.PRIVATE_QUERY_VALUE)
+        }
+        return if ('#' in url) redacted + queryItemsInText("#" + url.substringAfter('#')) else redacted
     }
 
     fun headers(headers: Map<String, String>): Map<String, String> = headers.mapValues { (name, value) ->
@@ -91,7 +93,7 @@ internal class RedactionEngine(
         val text = CharArray(data.size) { (data[it].toInt() and BYTE_MASK).toChar() }.concatToString()
         val redacted = when {
             type.startsWith(CONTENT_TYPE_FORM) -> pairs(text, Redactor.PRIVATE_VALUE)
-            type.startsWith(CONTENT_TYPE_MULTIPART) -> multipart(text)
+            type.startsWith(CONTENT_TYPE_MULTIPART) -> fieldScanner.redact(multipart(text))
             else -> fieldScanner.redact(queryItemsInText(userInfoInText(text)))
         }
         val result = if (redacted == text) data else bytes(redacted)

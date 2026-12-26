@@ -155,4 +155,21 @@ class RedactorTest {
 
         assertSame(body, redactor.body(body, "application/json"))
     }
+
+    @Test
+    fun `url fragment outcome should hide sensitive items after the hash`() {
+        val result = redactor.url("https://a.b/cb#access_token=abc&state=1")
+
+        assertEquals("https://a.b/cb#access_token=private&state=1", result)
+    }
+
+    @Test
+    fun `body outcome should hide json fields inside a multipart part`() {
+        val body = "--b\r\nContent-Disposition: form-data; name=\"payload\"\r\n\r\n{\"password\":\"hunter2\"}\r\n--b--\r\n"
+
+        val result = redactor.body(body.encodeToByteArray(), "multipart/form-data; boundary=b").decodeToString()
+
+        assertContains(result, "{\"password\":\"<private>\"}")
+        assertFalse("hunter2" in result)
+    }
 }

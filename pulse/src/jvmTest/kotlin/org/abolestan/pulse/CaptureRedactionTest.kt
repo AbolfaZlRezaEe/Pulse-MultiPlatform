@@ -15,6 +15,7 @@ import org.abolestan.pulse.capture.OkHttpRecorder
 import org.abolestan.pulse.capture.TaskCompletion
 import org.abolestan.pulse.model.LogLevel
 import org.abolestan.pulse.model.RequestRecord
+import org.abolestan.pulse.model.ResponseRecord
 import org.abolestan.pulse.model.stream.StreamDirection
 import org.abolestan.pulse.model.stream.StreamEventKind
 import org.abolestan.pulse.model.stream.StreamProtocol
@@ -24,15 +25,19 @@ import org.abolestan.pulse.redaction.RedactionRules
 import org.abolestan.pulse.redaction.Redactor
 import org.abolestan.pulse.store.InspectorStore
 import org.abolestan.pulse.stream.StreamEvent
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.util.zip.DeflaterOutputStream
+import java.util.zip.GZIPOutputStream
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class CaptureRedactionTest {
     private val directory: File = Files.createTempDirectory("inspector_capture").toFile()
@@ -158,5 +163,62 @@ class CaptureRedactionTest {
         listOf("query-secret", "header-secret", "cookie-secret", "server-secret", "5550100000", "999111").forEach {
             assertFalse(it in stored, it)
         }
+    }
+
+    @Test
+    fun `encoded body outcome should be stored decoded and redacted or not at all`(): Unit = runBlocking {
+        val platform = DesktopInspectorPlatform(directory)
+        val store = InspectorStore(
+            fileSystem = FileSystem.SYSTEM,
+            rootDirectory = directory.toOkioPath(),
+            sessionLock = platform.sessionLock,
+            session = platform.session("encoded", System.currentTimeMillis()),
+            dispatcher = Dispatchers.IO.limitedParallelism(1),
+        )
+        val recorder = NetworkRecorder(store)
+        val json = """{"token":"gzip-secret","name":"visible"}""".encodeToByteArray()
+        val gzip = ByteArrayOutputStream().use { output ->
+            GZIPOutputStream(output).use { it.write(json) }
+            output.toByteArray()
+        }
+        val deflate = ByteArrayOutputStream().use { output ->
+            DeflaterOutputStream(output).use { it.write(json) }
+            output.toByteArray()
+        }
+        val plain = """{"token":"plain-secret","name":"shown"}""".encodeToByteArray()
+
+        fun captureResponse(
+            url: String,
+            encoding: String,
+            body: ByteArray,
+        ) {
+            val id = recorder.start(RequestRecord(url = url, method = "GET"))
+            recorder.complete(
+                id,
+                TaskCompletion(
+                    response = ResponseRecord(
+                        statusCode = 200,
+                        headers = mapOf("Content-Type" to "application/json", "Content-Encoding" to encoding),
+                    ),
+                    responseBody = body,
+                ),
+            )
+        }
+        captureResponse("https://a.b/gzip", "gzip", gzip)
+        captureResponse("https://a.b/deflate", "deflate", deflate)
+        captureResponse("https://a.b/br", "br", plain)
+        store.awaitIdle()
+
+        val tasks = store.snapshot.value.tasks.associateBy { it.url }
+        val gzipTask = tasks.getValue("https://a.b/gzip")
+        val deflateTask = tasks.getValue("https://a.b/deflate")
+        val brTask = tasks.getValue("https://a.b/br")
+        val gzipBody = store.readBody(gzipTask.sessionId, gzipTask.responseBody?.fileName)?.decodeToString().orEmpty()
+        val brBody = store.readBody(brTask.sessionId, brTask.responseBody?.fileName)?.decodeToString().orEmpty()
+        assertContains(gzipBody, "visible")
+        assertFalse("gzip-secret" in gzipBody)
+        assertNull(deflateTask.responseBody)
+        assertContains(brBody, "shown")
+        assertFalse("plain-secret" in brBody)
     }
 }

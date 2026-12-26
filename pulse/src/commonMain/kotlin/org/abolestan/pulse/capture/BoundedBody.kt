@@ -1,34 +1,48 @@
 package org.abolestan.pulse.capture
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
 class BoundedBody(
     private val limit: Long,
 ) {
-    private val chunks = mutableListOf<ByteArray>()
+    private val last = MutableStateFlow<BodyChunk?>(null)
 
-    var size = 0L
-        private set
+    val size: Long
+        get() = last.value?.size ?: 0
 
-    fun append(bytes: ByteArray) {
-        size += bytes.size
+    val isComplete: Boolean
+        get() = size <= limit
+
+    fun append(bytes: ByteArray) = last.update { previous ->
+        val size = (previous?.size ?: 0) + bytes.size
         if (size > limit) {
-            chunks.clear()
+            BodyChunk(
+                previous = null,
+                bytes = ByteArray(0),
+                size = size,
+            )
         } else {
-            chunks.add(bytes)
+            BodyChunk(
+                previous = previous,
+                bytes = bytes,
+                size = size,
+            )
         }
     }
 
     fun reset() {
-        size = 0
-        chunks.clear()
+        last.value = null
     }
 
     fun bytes(): ByteArray? {
+        var chunk = last.value
+        val size = chunk?.size ?: 0
         if (size > limit) return null
         val result = ByteArray(size.toInt())
-        var offset = 0
-        chunks.forEach { chunk ->
-            chunk.copyInto(result, offset)
-            offset += chunk.size
+        while (chunk != null) {
+            chunk.bytes.copyInto(result, (chunk.size - chunk.bytes.size).toInt())
+            chunk = chunk.previous
         }
         return result
     }
