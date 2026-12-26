@@ -10,7 +10,6 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okio.IOException
 import platform.Foundation.NSData
-import platform.Network._nw_content_context_default_message
 import platform.Network.nw_connection_cancel
 import platform.Network.nw_connection_receive
 import platform.Network.nw_connection_send
@@ -21,6 +20,7 @@ import platform.Network.nw_connection_state_cancelled
 import platform.Network.nw_connection_state_failed
 import platform.Network.nw_connection_state_ready
 import platform.Network.nw_connection_t
+import platform.Network.nw_content_context_create
 import platform.Network.nw_error_get_error_code
 import platform.darwin.dispatch_data_create
 import platform.darwin.dispatch_queue_t
@@ -33,6 +33,7 @@ internal class IosRemoteChannel(
 ) : RemoteChannel {
     private companion object {
         const val BUFFER_SIZE = 65_535
+        const val CONTEXT = "pulsios"
     }
 
     suspend fun open() = cancellable<Unit> { continuation ->
@@ -68,7 +69,7 @@ internal class IosRemoteChannel(
         val content = data.usePinned {
             dispatch_data_create(it.addressOf(0), data.size.convert(), null, null)
         }
-        nw_connection_send(connection, content, _nw_content_context_default_message, true) { error ->
+        nw_connection_send(connection, content, nw_content_context_create(CONTEXT), true) { error ->
             when {
                 !continuation.isActive -> Unit
                 error == null -> continuation.resume(Unit)
