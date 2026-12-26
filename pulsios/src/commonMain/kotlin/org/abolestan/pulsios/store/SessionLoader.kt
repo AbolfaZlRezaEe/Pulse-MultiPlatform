@@ -13,14 +13,17 @@ internal class SessionLoader(
     private val sessionLock: SessionLock,
     private val storedStreamEvents: (NetworkTaskRecord) -> List<StreamEventRecord>,
 ) {
-    fun load(directories: List<Path>): LoadedSessions {
+    fun load(
+        directories: List<Path>,
+        liveSessionId: String? = null,
+    ): LoadedSessions {
         val sessions = mutableListOf<SessionRecord>()
         val tasks = LinkedHashMap<String, NetworkTaskRecord>()
         val messages = LinkedHashMap<String, LogMessageRecord>()
         val openStreams = mutableSetOf<String>()
         directories.forEach { directory ->
             val record = files.readSession(directory) ?: return@forEach
-            val isLive = sessionLock.isHeldElsewhere(directory / StoreFiles.LOCK_FILE)
+            val isLive = record.id == liveSessionId || sessionLock.isHeldElsewhere(directory / StoreFiles.LOCK_FILE)
             if (files.isEmptySession(directory)) return@forEach
             sessions += record
             files.readJournal(directory / StoreFiles.TASKS_JOURNAL, NetworkTaskRecord.serializer()) {

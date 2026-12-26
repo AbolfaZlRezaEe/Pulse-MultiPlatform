@@ -15,6 +15,7 @@ import org.abolestan.pulsios.display.DefaultInspectorDelegate
 import org.abolestan.pulsios.display.InspectorDelegate
 import org.abolestan.pulsios.export.Exporter
 import org.abolestan.pulsios.export.ShareFormat
+import org.abolestan.pulsios.link.ViewerLink
 import org.abolestan.pulsios.model.InspectorEntry
 import org.abolestan.pulsios.model.NetworkTaskRecord
 import org.abolestan.pulsios.platform.InspectorPlatform
@@ -71,6 +72,7 @@ class InspectorController(
     var isArchiveBroken by mutableStateOf(false)
     var isExportFailed by mutableStateOf(false)
     var detailsTab by mutableStateOf(DetailsTab.REQUEST)
+    internal var viewerLink: ViewerLink? = null
     val remoteState: StateFlow<RemoteState> = remoteLogger?.state ?: MutableStateFlow(RemoteState())
     val routes = mutableStateListOf<InspectorRoute>()
     val isOverlayShown: Boolean
@@ -208,6 +210,23 @@ class InspectorController(
         filters = ConsoleFilters()
         updateSettings { it.copy(mode = ConsoleMode.ALL) }
         sheet = null
+    }
+
+    internal suspend fun exportSession(sessionId: String) {
+        val snapshot = store.snapshot.value
+        val session = snapshot.sessions.firstOrNull { it.id == sessionId } ?: return
+        val entries = (
+            snapshot.tasks.filter { it.sessionId == sessionId }.map { InspectorEntry.Task(it) } +
+                snapshot.messages.filter { it.sessionId == sessionId }.map { InspectorEntry.Message(it) }
+            ).sortedBy { it.createdAt }
+        if (entries.isEmpty()) return
+        try {
+            exporter.shareSession(session, entries)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Throwable) {
+            isExportFailed = true
+        }
     }
 
     fun serverSelected(server: RemoteServer) {

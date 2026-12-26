@@ -2,4 +2,7 @@
 <resources>
     <string name="pulsios_label">Pulsios</string>
     <string name="pulsios_notification">Recording network activity</string>
+    <string name="pulsios_viewer_channel">Pulsios Viewer</string>
+    <string name="pulsios_viewer_found">Pulsios Viewer found</string>
+    <string name="pulsios_viewer_found_hint">%1$s can show these logs. Tap to pair.</string>
 </resources>

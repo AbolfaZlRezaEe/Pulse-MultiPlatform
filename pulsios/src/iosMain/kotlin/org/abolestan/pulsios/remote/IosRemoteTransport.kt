@@ -26,6 +26,7 @@ import platform.Network.nw_browser_start
 import platform.Network.nw_browser_state_failed
 import platform.Network.nw_browser_state_waiting
 import platform.Network.nw_connection_create
+import platform.Network.nw_endpoint_create_host
 import platform.Network.nw_endpoint_get_bonjour_service_name
 import platform.Network.nw_endpoint_t
 import platform.Network.nw_error_get_error_code
@@ -45,7 +46,9 @@ import platform.darwin.dispatch_data_create
 import platform.darwin.dispatch_data_t
 import platform.darwin.dispatch_queue_create
 
-internal class IosRemoteTransport : RemoteTransport {
+internal class IosRemoteTransport(
+    private val serviceType: String = SERVICE_TYPE,
+) : RemoteTransport {
     private companion object {
         const val SERVICE_TYPE = "_pulse._tcp"
         const val PROTECTED_KEY = "protected"
@@ -57,7 +60,7 @@ internal class IosRemoteTransport : RemoteTransport {
     private val endpoints = MutableStateFlow<Map<String, nw_endpoint_t>>(emptyMap())
 
     override fun browse(): Flow<List<RemoteServer>> = callbackFlow {
-        val descriptor = nw_browse_descriptor_create_bonjour_service(SERVICE_TYPE, null)
+        val descriptor = nw_browse_descriptor_create_bonjour_service(serviceType, null)
         nw_browse_descriptor_set_include_txt_record(descriptor, true)
         val parameters = nw_parameters_create()
         nw_parameters_set_include_peer_to_peer(parameters, true)
@@ -90,7 +93,11 @@ internal class IosRemoteTransport : RemoteTransport {
         server: RemoteServer,
         key: ByteArray?,
     ): RemoteChannel {
-        val endpoint = endpoints.value[server.name] ?: throw IOException("The device is not available")
+        val endpoint = if (server.host.isEmpty()) {
+            endpoints.value[server.name] ?: throw IOException("The device is not available")
+        } else {
+            nw_endpoint_create_host(server.host, server.port.toString())
+        }
         val connection = nw_connection_create(endpoint, parameters(key))
         return IosRemoteChannel(connection, queue).also { it.open() }
     }

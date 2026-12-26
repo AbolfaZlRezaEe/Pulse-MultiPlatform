@@ -13,6 +13,9 @@ import org.abolestan.pulsios.capture.NetworkRecorder
 import org.abolestan.pulsios.capture.installCrashCapture
 import org.abolestan.pulsios.display.DefaultInspectorDelegate
 import org.abolestan.pulsios.display.InspectorDelegate
+import org.abolestan.pulsios.link.HostedViewer
+import org.abolestan.pulsios.link.ViewerLink
+import org.abolestan.pulsios.link.createLinkEnvironment
 import org.abolestan.pulsios.model.LogLevel
 import org.abolestan.pulsios.model.SessionRecord
 import org.abolestan.pulsios.model.stream.StreamProtocol
@@ -74,6 +77,15 @@ object Pulsios {
         )
     }
 
+    internal val viewerLink: ViewerLink by lazy {
+        ViewerLink(
+            store = store,
+            session = session,
+            environment = createLinkEnvironment(platform),
+            ownViewerId = { HostedViewer.id },
+        )
+    }
+
     var delegate: InspectorDelegate = DefaultInspectorDelegate
 
     var ignoredCallSitePackages: Set<String>
@@ -104,6 +116,7 @@ object Pulsios {
             platform.removeLeftovers()
         }
         remoteLogger.start()
+        runCatching { viewerLink.start() }
         true
     }
 

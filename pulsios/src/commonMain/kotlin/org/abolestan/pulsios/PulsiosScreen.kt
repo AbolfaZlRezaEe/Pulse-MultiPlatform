@@ -19,8 +19,8 @@ fun PulsiosScreen(
             platform = Pulsios.platform,
             remoteLogger = Pulsios.remoteLogger,
             delegate = Pulsios.delegate,
-        )
-     }
+        ).also { it.viewerLink = Pulsios.viewerLink }
+    }
     PulsiosContent(
         controller = controller,
         modifier = modifier,

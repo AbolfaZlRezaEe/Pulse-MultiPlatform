@@ -51,6 +51,7 @@ import org.abolestan.pulsios.ui.component.GlassGroup
 import org.abolestan.pulsios.ui.component.Label
 import org.abolestan.pulsios.ui.component.PopupMenu
 import org.abolestan.pulsios.ui.component.SearchBar
+import org.abolestan.pulsios.ui.link.ViewerBanner
 import org.abolestan.pulsios.ui.component.Segmented
 import org.abolestan.pulsios.ui.motion.ListMotion
 import org.abolestan.pulsios.ui.motion.animatedItem
@@ -138,6 +139,7 @@ internal fun ConsoleScreen(
                 controller.searchClosed()
             },
         )
+        controller.viewerLink?.let { ViewerBanner(controller, it) }
         val modes = listOf(
             ConsoleMode.ALL,
             ConsoleMode.NETWORK,

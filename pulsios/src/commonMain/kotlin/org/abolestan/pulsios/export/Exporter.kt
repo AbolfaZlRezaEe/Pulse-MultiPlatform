@@ -19,6 +19,10 @@ class Exporter(
     private val readBody: (NetworkTaskRecord, Boolean) -> ByteArray?,
     private val streamEvents: (NetworkTaskRecord) -> List<StreamEventRecord>,
 ) {
+    private companion object {
+        const val FILE_NAME_LIMIT = 40
+    }
+
     private val renderer = TaskRenderer(readBody, streamEvents)
 
     suspend fun data(
@@ -45,6 +49,18 @@ class Exporter(
             name = "logs-${formatFileDate(createdAt)}.${format.extension}",
             data = withContext(dispatcher) { data(entries, format) },
             mimeType = format.mimeType,
+        )
+    }
+
+    internal suspend fun shareSession(
+        session: SessionRecord,
+        entries: List<InspectorEntry>,
+    ) {
+        val app = session.appName.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(FILE_NAME_LIMIT)
+        platform.shareFile(
+            name = "${app.ifEmpty { "session" }}-${formatFileDate(session.createdAt)}.${ShareFormat.ARCHIVE.extension}",
+            data = withContext(dispatcher) { data(entries, ShareFormat.ARCHIVE) },
+            mimeType = ShareFormat.ARCHIVE.mimeType,
         )
     }
 

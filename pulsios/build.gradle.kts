@@ -52,6 +52,9 @@ kotlin {
                 api(libs.okio)
                 implementation(libs.androidx.sqlite.bundled)
                 implementation(libs.compose.ui.backhandler)
+                implementation(libs.cryptography.core)
+                implementation(libs.cryptography.optimal)
+                implementation(libs.cryptography.random)
             }
         }
         androidMain {

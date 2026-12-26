@@ -29,6 +29,7 @@ internal class ArchiveReader(
 ) : AutoCloseable {
     private companion object {
         const val MILLIS = 1000
+        const val ROW_LIMIT = 500_000
         const val DECODING_FAILED = "Decoding Failed"
     }
 
@@ -290,7 +291,10 @@ internal class ArchiveReader(
         val columns = statement.getColumnNames().withIndex().associate { (index, name) -> name to index }
         val row = PulseRow(statement, columns)
         buildList {
-            while (statement.step()) add(transform(row))
+            while (statement.step()) {
+                require(size < ROW_LIMIT) { "The archive has too many rows" }
+                add(transform(row))
+            }
         }
     }
 

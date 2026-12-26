@@ -31,10 +31,26 @@ internal class AndroidEntryPoints(
         const val NOTIFICATION_ID = 4117
         const val NOTIFICATION_LINES = 5
         const val UPDATE_INTERVAL = 800L
+        const val VIEWER_CHANNEL_ID = "pulsios_viewer"
+        const val VIEWER_NOTIFICATION_ID = 4118
     }
 
     fun register() {
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope.launch {
+            var shownViewerId: String? = null
+            Pulsios.viewerLink.state.collect { state ->
+                val viewer = state.newViewer
+                if (viewer == null) {
+                    if (shownViewerId != null) NotificationManagerCompat.from(context).cancel(VIEWER_NOTIFICATION_ID)
+                    shownViewerId = null
+                } else if (viewer.id != shownViewerId) {
+                    shownViewerId = viewer.id
+                    runCatching { showViewer(viewer.name) }
+                }
+            }
+        }
+        scope.launch {
             runCatching(::addShortcut)
             createChannel()
             var shownLines = emptyList<String>()
@@ -80,17 +96,42 @@ internal class AndroidEntryPoints(
             context.getString(R.string.pulsios_label),
             NotificationManager.IMPORTANCE_LOW,
         )
-        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        val viewerChannel = NotificationChannel(
+            VIEWER_CHANNEL_ID,
+            context.getString(R.string.pulsios_viewer_channel),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        context.getSystemService(NotificationManager::class.java)
+            ?.createNotificationChannels(listOf(channel, viewerChannel))
+    }
+
+    private fun isNotificationAllowed(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+
+    private fun openIntent(): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        launchIntent(),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun showViewer(name: String) {
+        createChannel()
+        if (!isNotificationAllowed()) return
+        val notification = NotificationCompat.Builder(context, VIEWER_CHANNEL_ID)
+            .setSmallIcon(R.drawable.svg_ic_inspector_notification)
+            .setContentTitle(context.getString(R.string.pulsios_viewer_found))
+            .setContentText(context.getString(R.string.pulsios_viewer_found_hint, name))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(openIntent())
+            .build()
+        NotificationManagerCompat.from(context).notify(VIEWER_NOTIFICATION_ID, notification)
     }
 
     private fun show(lines: List<String>) {
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+        if (!isNotificationAllowed()) return
         val style = NotificationCompat.InboxStyle()
         lines.forEach(style::addLine)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -98,14 +139,7 @@ internal class AndroidEntryPoints(
             .setContentTitle(context.getString(R.string.pulsios_notification))
             .setStyle(style)
             .setOnlyAlertOnce(true)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    0,
-                    launchIntent(),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
+            .setContentIntent(openIntent())
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }

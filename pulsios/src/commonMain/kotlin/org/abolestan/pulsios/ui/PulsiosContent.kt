@@ -44,6 +44,7 @@ import org.abolestan.pulsios.ui.details.StreamScreen
 import org.abolestan.pulsios.ui.details.TaskDetailsScreen
 import org.abolestan.pulsios.ui.details.TextScreen
 import org.abolestan.pulsios.ui.details.TransactionScreen
+import org.abolestan.pulsios.ui.link.PairingPresentation
 import org.abolestan.pulsios.ui.motion.LocalReducedMotion
 import org.abolestan.pulsios.ui.motion.Presentation
 import org.abolestan.pulsios.ui.motion.ScreenStack
@@ -135,6 +136,7 @@ private fun Root(
             )
         }
         Sheets(controller, snapshot)
+        controller.viewerLink?.let { PairingPresentation(it) }
     }
 }
 

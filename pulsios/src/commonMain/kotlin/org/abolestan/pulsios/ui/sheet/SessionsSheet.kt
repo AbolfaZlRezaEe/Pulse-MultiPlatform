@@ -193,7 +193,7 @@ internal fun SessionsSheet(
                                 controller.sheetDismissed()
                             }
                         },
-                        onShare = { share(setOf(session.id)) },
+                        onShare = { scope.launch { controller.exportSession(session.id) } },
                         onRemove = { remove(setOf(session.id)) },
                     )
                 }
@@ -253,7 +253,7 @@ private fun SessionRow(
     val colors = LocalInspectorColors.current
     var isMenuOpen by remember { mutableStateOf(false) }
     val entries = listOf(
-        MenuEntry.Action(stringResource(Res.string.inspector_share), InspectorIcons.share, onClick = onShare),
+        MenuEntry.Action(stringResource(Res.string.inspector_export_session), InspectorIcons.share, onClick = onShare),
         MenuEntry.Action(
             title = stringResource(
                 if (isCurrent) Res.string.inspector_remove_logs else Res.string.inspector_delete,

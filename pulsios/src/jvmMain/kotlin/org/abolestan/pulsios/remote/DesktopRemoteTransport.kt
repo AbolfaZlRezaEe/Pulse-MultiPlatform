@@ -12,7 +12,9 @@ import javax.jmdns.JmDNS
 import javax.jmdns.ServiceEvent
 import javax.jmdns.ServiceListener
 
-internal class DesktopRemoteTransport : RemoteTransport {
+internal class DesktopRemoteTransport(
+    private val serviceType: String = SERVICE_TYPE,
+) : RemoteTransport {
     private companion object {
         const val SERVICE_TYPE = "_pulse._tcp.local."
         const val PROTECTED_KEY = "protected"
@@ -47,7 +49,7 @@ internal class DesktopRemoteTransport : RemoteTransport {
         val results = addresses().map { runCatching { JmDNS.create(it) } }
         val browsers = results.mapNotNull { it.getOrNull() }
         if (browsers.isEmpty()) results.firstOrNull()?.onFailure { throw it }
-        browsers.forEach { it.addServiceListener(SERVICE_TYPE, listener) }
+        browsers.forEach { it.addServiceListener(serviceType, listener) }
         trySend(emptyList())
         awaitClose { browsers.forEach { runCatching(it::close) } }
     }.flowOn(Dispatchers.IO)

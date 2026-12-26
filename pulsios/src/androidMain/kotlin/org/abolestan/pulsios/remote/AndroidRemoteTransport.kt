@@ -20,11 +20,12 @@ import kotlin.coroutines.resume
 
 internal class AndroidRemoteTransport(
     private val context: Context,
+    private val serviceType: String = SERVICE_TYPE,
 ) : RemoteTransport {
-    private companion object {
-        const val SERVICE_TYPE = "_pulse._tcp"
-        const val PROTECTED_KEY = "protected"
-        const val DISCOVERY_CLOSED = "Discovery failed"
+    companion object {
+        private const val SERVICE_TYPE = "_pulse._tcp"
+        private const val PROTECTED_KEY = "protected"
+        private const val DISCOVERY_CLOSED = "Discovery failed"
     }
 
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
@@ -86,7 +87,7 @@ internal class AndroidRemoteTransport(
                 }
             }
         }
-        manager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        manager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
         awaitClose { runCatching { manager.stopServiceDiscovery(listener) } }
     }
 

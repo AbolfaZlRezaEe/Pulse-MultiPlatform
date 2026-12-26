@@ -17,6 +17,7 @@ import org.abolestan.pulsios.ui.component.FormRow
 import org.abolestan.pulsios.ui.component.Label
 import org.abolestan.pulsios.ui.component.SectionTitle
 import org.abolestan.pulsios.ui.component.SheetTextButton
+import org.abolestan.pulsios.ui.link.ViewerSection
 import org.abolestan.pulsios.ui.state.InspectorController
 import org.abolestan.pulsios.ui.state.InspectorRoute
 import org.abolestan.pulsios.ui.theme.LocalInspectorColors
@@ -35,6 +36,8 @@ internal fun SettingsSheet(controller: InspectorController) {
         trailing = { SheetTextButton(stringResource(Res.string.inspector_done), controller::sheetDismissed) },
     ) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            ViewerSection(controller)
+            SessionFileSection(controller)
             RemoteLoggingSection(controller)
             SectionTitle(stringResource(Res.string.inspector_other))
             Card {

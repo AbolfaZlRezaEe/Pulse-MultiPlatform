@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -76,6 +77,9 @@ class InspectorStore(
     val currentSessionId: String = session.id
     val settingsFileSystem: FileSystem = fileSystem
     val settingsDirectory: Path = rootDirectory
+    private val mirroredEventIndexes = HashMap<String, Long>()
+    internal var resumesCurrentSession = false
+    internal var isCurrentSessionHidden = false
     private var storedBytes = 0L
     private var sweepThreshold = configuration.sizeLimit
     private var isSwept = false
@@ -327,6 +331,59 @@ class InspectorStore(
         done.await()
     }
 
+    internal fun mirrorTask(task: NetworkTaskRecord) = post {
+        val current = tasks[task.id]
+        val updated = task.copy(
+            sessionId = currentSessionId,
+            requestBody = task.requestBody ?: current?.requestBody,
+            responseBody = task.responseBody ?: current?.responseBody,
+            isPinned = current?.isPinned ?: false,
+        )
+        if (updated != current) putTask(updated)
+    }
+
+    internal fun mirrorMessage(message: LogMessageRecord) = post {
+        val updated = message.copy(
+            sessionId = currentSessionId,
+            isPinned = messages[message.id]?.isPinned ?: false,
+        )
+        if (updated != messages[message.id]) putMessage(updated)
+    }
+
+    internal fun mirrorBody(
+        fileName: String,
+        data: ByteArray,
+    ) = post {
+        fileSystem.createDirectories(sessionDirectory(currentSessionId) / BODIES_DIRECTORY)
+        writeBody(currentSessionId, fileName, data)
+    }
+
+    internal fun mirrorStreamEvents(
+        taskId: String,
+        events: List<StreamEventRecord>,
+    ) = post {
+        val file = sessionDirectory(currentSessionId) / STREAMS_DIRECTORY / (taskId + STREAM_EXTENSION)
+        val last = mirroredEventIndexes[taskId] ?: run {
+            var stored = -1L
+            runCatching { files.readJournal(file, StreamEventRecord.serializer()) { stored = it.index } }
+            stored
+        }
+        val added = events.filter { it.index > last }
+        if (added.isEmpty()) return@post
+        file.parent?.let(fileSystem::createDirectories)
+        fileSystem.appendingSink(file).buffer().use { sink -> added.forEach { write(sink, it) } }
+        mirroredEventIndexes[taskId] = added.last().index
+        isDirty = true
+    }
+
+    internal fun shutdown() {
+        post {
+            closeJournals()
+            sessionLock.release(sessionDirectory(currentSessionId) / StoreFiles.LOCK_FILE)
+            scope.cancel()
+        }
+    }
+
     fun close() = post {
         closeJournals()
         sessionLock.release(sessionDirectory(currentSessionId) / StoreFiles.LOCK_FILE)
@@ -360,7 +417,9 @@ class InspectorStore(
         publishedAt = TimeSource.Monotonic.markNow()
         _snapshot.value = InspectorSnapshot(
             currentSessionId = currentSessionId,
-            sessions = sessions.values.sortedByDescending { it.createdAt },
+            sessions = sessions.values
+                .filterNot { isCurrentSessionHidden && it.id == currentSessionId }
+                .sortedByDescending { it.createdAt },
             tasks = tasks.values.toList(),
             messages = messages.values.toList(),
         )
@@ -415,7 +474,11 @@ class InspectorStore(
 
     private fun loadSessions() {
         val loaded = SessionLoader(files, sessionLock, ::storedStreamEvents)
-            .load(files.storedSessionDirectories().filter { it.name != currentSessionId })
+            .load(
+                directories = files.storedSessionDirectories()
+                    .filter { resumesCurrentSession || it.name != currentSessionId },
+                liveSessionId = currentSessionId.takeIf { resumesCurrentSession },
+            )
         loaded.sessions.forEach { sessions[it.id] = it }
         val currentTasks = tasks.values.toList()
         val currentMessages = messages.values.toList()

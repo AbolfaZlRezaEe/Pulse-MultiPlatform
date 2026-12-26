@@ -21,6 +21,9 @@ internal class SocketRemoteChannel private constructor(
         private const val BUFFER_SIZE = 65_536
         private const val CONNECT_TIMEOUT = 5_000
 
+        fun accepted(socket: Socket): RemoteChannel =
+            SocketRemoteChannel(socket, socket.getInputStream(), socket.getOutputStream())
+
         suspend fun connect(
             server: RemoteServer,
             key: ByteArray?,
