@@ -51,6 +51,7 @@ code{font-family:var(--mono);font-size:14px;line-height:20px}
 .overlay.open a:nth-child(4){transition-delay:.2s}
 .overlay.open a:nth-child(5){transition-delay:.25s}
 .overlay.open a:nth-child(6){transition-delay:.3s}
+.overlay.open a:nth-child(7){transition-delay:.35s}
 
 /* soft glow behind everything: pre blurred, so only transform and opacity ever change */
 .aura{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
