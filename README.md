@@ -56,18 +56,21 @@ dependencies {
 Kotlin Multiplatform module (iOS and desktop have no build types, so choose with a property):
 
 ```kotlin
-val pulse = if (providers.gradleProperty("pulse").orNull == "true") "pulse" else "pulse-noop"
+val isPulseEnabled = providers.gradleProperty("pulse").orNull == "true"
+val pulse = if (isPulseEnabled) "pulse" else "pulse-noop"
+val pulseKtor = if (isPulseEnabled) "pulse-ktor" else "pulse-ktor-noop"
 
 kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulseKtor:1.0.0")
         }
     }
 }
 ```
 
-`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `PulseKtor`, `IosUrlSessionCapture`, `Pulse.log` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
+`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `PulseKtor`, `IosUrlSessionCapture`, `Pulse.log`, `Pulse.isStarted` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
 
 ## Usage
 
@@ -92,7 +95,7 @@ Show the inspector anywhere in Compose with `PulseScreen(onClose = { })`.
 
 ### Redaction
 
-Common sensitive headers and fields, URL credentials, emails, JWTs and bearer tokens are hidden by default. Add your own rules before or after `Pulse.start()`:
+Common sensitive headers, query and body fields, and URL credentials are hidden by default. In log messages, metadata and crashes, emails, JWTs and bearer tokens are hidden too, wherever they appear. In bodies, URLs and headers a value is hidden by its name, so add a pattern for anything else. Add your own rules before or after `Pulse.start()`:
 
 ```kotlin
 Pulse.redactionRules = RedactionRules(
@@ -174,6 +177,8 @@ Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to 
 | Ktor, any engine | `install(PulseKtor)` | Android, desktop, iOS |
 | `URLSession`, or Ktor's Darwin engine | `IosUrlSessionCapture.install(configuration)` | iOS |
 
+Requests are recorded only after `Pulse.start()`. On Android that happens by itself, in the main process only; other processes are not recorded.
+
 Use any of them, or combine them: each request is still recorded once.
 
 ### OkHttp
@@ -196,11 +201,12 @@ val client = HttpClient(engine) {
 
 It records requests, responses, headers, bodies, errors, cancellation, timing, server sent events and WebSocket frames. Every redirect and retry is its own entry. Bodies are streamed through, not buffered. A body over 8 MB is delivered as usual but not stored.
 
-On the OkHttp engine with `addPulse()`, and on the Darwin engine with `IosUrlSessionCapture`, the lower layer records the call, with its connection details, and the plugin stays out of the way. This is matched by method and URL, so a plain `URLSession` or OkHttp call to the same URL that starts in the same instant can take the other one's entry.
+On the OkHttp engine with `addPulse()`, and on the Darwin engine with `IosUrlSessionCapture`, the lower layer records the call, with its connection details, and the plugin stays out of the way. This is matched by method and URL, so a plain `URLSession` or OkHttp call to the same URL, made while the Ktor call waits for its response, can take the other one's entry.
 
 Limits:
 
-- With `ContentEncoding` installed, the plugin stores gzip responses decoded. Other encodings are stored as received, and so is gzip when `addPulse()` records the call.
+- Gzip bodies are stored decoded. A body in another encoding is stored only when the client already decoded it, because a compressed body cannot be redacted.
+- The OkHttp engine is recognised by its class name. If you minify a build that contains Pulse and use both `addPulse()` and `PulseKtor`, add `-keepnames class io.ktor.client.engine.okhttp.OkHttpEngine`, or calls are recorded twice.
 - Connection details such as DNS and TLS are not available to a Ktor plugin.
 - Code that reads WebSocket frames with `select` and `onReceive` on a raw session is not recorded.
 
@@ -235,9 +241,10 @@ configureSession { IosUrlSessionCapture.install(this, certificatePinner) }
 - The session that sends the requests copies the configuration you installed on last, and uses the last handler you passed. Sessions with different proxy, TLS or cookie settings share it.
 - Background sessions ignore custom protocols. WebSocket tasks are not captured; use the Ktor plugin or `IosNetworkCapture` for them.
 - `URLSession.shared` has no configuration to attach to.
-- A request body stream over 8 MB is sent with chunked transfer unless you set `Content-Length`, and cannot be sent again after an authentication challenge.
+- A request body stream over 8 MB is sent with chunked transfer unless you set `Content-Length`, and cannot be sent again after an authentication challenge or a redirect that keeps the body.
 - Responses are not stored in the outer session's cache.
 - When your delegate refuses a redirect, the redirect response is delivered with an empty body.
+- Upload progress callbacks of your session delegate are not called, because `NSURLProtocol` cannot report them.
 
 ### Manual reporting on iOS
 
