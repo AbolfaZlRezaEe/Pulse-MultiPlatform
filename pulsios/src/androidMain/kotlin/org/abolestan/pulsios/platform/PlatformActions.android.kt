@@ -12,6 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -22,6 +24,7 @@ private const val PICKED_PREFIX = "picked"
 private const val PICKED_SUFFIX = ".pulse"
 private const val DEFAULT_ANIMATOR_SCALE = 1f
 private const val ANY_TYPE = "*/*"
+private const val PICKED_LIMIT = 512L * 1_048_576
 
 @Composable
 internal actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
@@ -75,12 +78,32 @@ private fun copy(
         ?.use { if (it.moveToFirst()) it.getString(0) else null }
         .orEmpty()
     val file = File.createTempFile(PICKED_PREFIX, PICKED_SUFFIX, context.cacheDir)
-    checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
-        file.outputStream().use(input::copyTo)
+    try {
+        checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+            file.outputStream().use { output -> copyLimited(input, output) }
+        }
+    } catch (error: Exception) {
+        file.delete()
+        throw error
     }
     return PickedArchive(
         file = file.toOkioPath(),
         name = name,
         isTemporary = true,
     )
+}
+
+private fun copyLimited(
+    input: InputStream,
+    output: OutputStream,
+) {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var copied = 0L
+    var count = input.read(buffer)
+    while (count >= 0) {
+        copied += count
+        require(copied <= PICKED_LIMIT) { "The archive is too large" }
+        output.write(buffer, 0, count)
+        count = input.read(buffer)
+    }
 }
