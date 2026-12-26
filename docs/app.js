@@ -54,40 +54,6 @@
     requestAnimationFrame(() => requestAnimationFrame(() => row.classList.remove("enter")));
   }, 1500);
 
-  /* platform tabs */
-  const tablist = $(".tabs");
-  const slider = $(".slider");
-  const tabs = $$('[role="tab"]');
-  function moveSlider() {
-    const tab = tabs.find(item => item.getAttribute("aria-selected") === "true");
-    slider.style.width = `${tab.offsetWidth}px`;
-    slider.style.height = `${tab.offsetHeight}px`;
-    slider.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-  }
-  function select(tab) {
-    for (const other of tabs) {
-      const active = other === tab;
-      other.setAttribute("aria-selected", active);
-      other.tabIndex = active ? 0 : -1;
-      const panel = document.getElementById(other.getAttribute("aria-controls"));
-      panel.classList.toggle("active", active);
-      panel.classList.toggle("switched", active);
-    }
-    moveSlider();
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(tab));
-    tab.addEventListener("keydown", event => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!step) return;
-      const target = tabs[(index + step + tabs.length) % tabs.length];
-      select(target);
-      target.focus();
-    });
-  });
-  moveSlider();
-  requestAnimationFrame(() => tablist.classList.add("sliding"));
-
   /* menu and copy */
   const menu = $(".menu");
   const overlay = $("#overlay");
@@ -130,8 +96,6 @@
   const rail = $(".rail");
   const stages = $$(".stage");
   const railItems = $$(".rail li");
-  const stack = $(".stack");
-  const layers = $$("[data-depth]", stack);
   const words = $$(".w");
   const wires = $$(".wire");
   const COMET = 140;
@@ -146,8 +110,6 @@
   let maxScroll = 0;
   let storyTop = 0;
   let storySpan = 1;
-  let stackTop = 0;
-  let stackHeight = 1;
   let wordTops = [];
   let activeStage = 0;
   let frame = 0;
@@ -229,7 +191,8 @@
     if (wide) {
       add(log.cx, log.y + log.height);
     } else {
-      add(gutter.left, log.y);
+      add(log.x + 8, log.y + 24);
+      add(gutter.left, log.y + 24);
     }
     anchor(points[0][1], 0);
 
@@ -269,14 +232,22 @@
           side = to === gutter.left ? "left" : "right";
         }
       } else {
-        descend(gutter.left, zone.cy - 24);
-        add(gutter.left - amplitude * .5, zone.cy - 14);
-        add(gutter.left, zone.cy - 4);
-        add(gutter.left + amplitude, zone.cy + 8);
-        add(gutter.left - amplitude, zone.cy + 22);
-        add(gutter.left, zone.cy + 32);
-        anchor(zone.cy + 32, total);
-        for (const chip of chips) marks.push({ element: chip.element, length: total });
+        const rows = [...new Set(chips.map(chip => chip.cy))];
+        descend(gutter.left, zone.y);
+        for (const y of rows) {
+          add(gutter.left, y);
+          const first = chips.find(chip => chip.cy === y);
+          add(first.cx, y);
+          for (const chip of chips) if (chip.cy === y) marks.push({ element: chip.element, length: total });
+          add(chips.filter(chip => chip.cy === y).at(-1).cx, y);
+          add(gutter.left, y);
+        }
+        const beat = zone.y + zone.height - 20;
+        add(gutter.left - amplitude * .5, beat - 8);
+        add(gutter.left + amplitude, beat);
+        add(gutter.left - amplitude, beat + 10);
+        add(gutter.left, beat + 16);
+        anchor(beat + 16, total);
         if (last) {
           const card = box($(".final"));
           add(gutter.left, card.cy);
@@ -340,16 +311,11 @@
 
     const progress = clamp((scroll - storyTop) / storySpan);
     const stage = Math.min(3, Math.floor(progress * 4));
-    rail.style.setProperty("--p", clamp((progress * 4 - .5) / 3).toFixed(4));
     if (stage !== activeStage) {
       activeStage = stage;
+      rail.style.setProperty("--p", stage / 3);
       stages.forEach((item, index) => item.classList.toggle("on", index === stage));
       railItems.forEach((item, index) => item.classList.toggle("on", index <= stage));
-    }
-
-    const passing = (scroll + viewport - stackTop) / (viewport + stackHeight);
-    if (passing > 0 && passing < 1) {
-      for (const layer of layers) layer.style.transform = `translate3d(0, ${((.5 - passing) * layer.dataset.depth).toFixed(1)}px, 0)`;
     }
 
     words.forEach((word, index) => word.classList.toggle("on", scroll + viewport * .7 - wordTops[index] > (index % 6) * 14));
@@ -367,14 +333,9 @@
     maxScroll = root.scrollHeight - viewport;
     storyTop = box(story).y + page.offsetTop;
     storySpan = Math.max(1, story.offsetHeight - viewport);
-    const zone = box(stack);
-    stackTop = zone.y + page.offsetTop;
-    stackHeight = zone.height;
     wordTops = words.map(word => box(word).y + page.offsetTop);
     buildLine();
-    moveSlider();
     if (!motion) {
-      layers.forEach(layer => { layer.style.transform = ""; });
       words.forEach(word => word.classList.add("on"));
     }
     drawn = Math.min(drawn, total);
