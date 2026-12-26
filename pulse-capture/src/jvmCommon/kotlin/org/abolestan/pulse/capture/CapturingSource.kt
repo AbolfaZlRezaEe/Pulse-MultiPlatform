@@ -5,7 +5,7 @@ import okio.ForwardingSource
 import okio.Source
 import java.io.IOException
 
-class CapturingSource(
+internal class CapturingSource(
     source: Source,
     private val capture: BodyCapture,
     private val onProgress: ((Long) -> Unit)?,

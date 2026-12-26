@@ -70,7 +70,7 @@ private val menuPosition = object : PopupPositionProvider {
 }
 
 @Composable
-fun PopupMenu(
+internal fun PopupMenu(
     entries: List<MenuEntry>,
     onDismiss: () -> Unit,
 ) {

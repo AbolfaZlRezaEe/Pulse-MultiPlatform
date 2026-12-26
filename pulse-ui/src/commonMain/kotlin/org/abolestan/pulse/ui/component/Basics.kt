@@ -59,7 +59,7 @@ fun Label(
 }
 
 @Composable
-fun Symbol(
+internal fun Symbol(
     icon: InspectorIcon,
     tint: Color,
     size: Dp,
@@ -84,7 +84,7 @@ fun Symbol(
 }
 
 @Composable
-fun Separator(modifier: Modifier = Modifier) {
+internal fun Separator(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -94,7 +94,7 @@ fun Separator(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Card(
+internal fun Card(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -109,7 +109,7 @@ fun Card(
 }
 
 @Composable
-fun SectionTitle(
+internal fun SectionTitle(
     title: String,
     modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
@@ -139,7 +139,7 @@ fun SectionTitle(
 }
 
 @Composable
-fun FormRow(
+internal fun FormRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     padding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
@@ -158,7 +158,7 @@ fun FormRow(
 }
 
 @Composable
-fun Disclosure(modifier: Modifier = Modifier) {
+internal fun Disclosure(modifier: Modifier = Modifier) {
     Symbol(
         icon = InspectorIcons.chevronRight,
         tint = LocalInspectorColors.current.tertiary,
@@ -168,7 +168,7 @@ fun Disclosure(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GlassGroup(
+internal fun GlassGroup(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -188,7 +188,7 @@ fun GlassGroup(
 }
 
 @Composable
-fun GlassButton(
+internal fun GlassButton(
     icon: InspectorIcon,
     description: String,
     iconSize: Dp = 20.dp,
@@ -211,7 +211,7 @@ fun GlassButton(
 }
 
 @Composable
-fun Placeholder(
+internal fun Placeholder(
     icon: InspectorIcon,
     title: String,
     subtitle: String? = null,

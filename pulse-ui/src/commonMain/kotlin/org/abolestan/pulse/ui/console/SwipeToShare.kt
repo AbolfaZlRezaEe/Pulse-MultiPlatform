@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
 private val SHARE_THRESHOLD = 72.dp
 
 @Composable
-fun SwipeToShare(
+internal fun SwipeToShare(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,

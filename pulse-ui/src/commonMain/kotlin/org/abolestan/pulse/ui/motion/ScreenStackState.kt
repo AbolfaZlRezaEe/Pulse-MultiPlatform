@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import org.abolestan.pulse.ui.state.InspectorRoute
 
 @Stable
-class ScreenStackState(routes: List<InspectorRoute>) {
+internal class ScreenStackState(routes: List<InspectorRoute>) {
     private companion object {
         const val INTERACTIVE_PROGRESS = 0.9f
     }

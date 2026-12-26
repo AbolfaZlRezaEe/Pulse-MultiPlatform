@@ -46,6 +46,9 @@ data class ConsoleFilters(
         val DEFAULT_LEVELS = LogLevel.entries.toSet() - LogLevel.TRACE
     }
 
+    val isModified: Boolean
+        get() = FilterSection.entries.any { !isDefault(it) }
+
     fun isDefault(section: FilterSection): Boolean {
         val defaults = ConsoleFilters()
         return when (section) {
@@ -97,7 +100,4 @@ data class ConsoleFilters(
             FilterSection.LABELS -> cleared.copy(labels = emptySet(), hiddenLabels = emptySet())
         }
     }
-
-    val isModified: Boolean
-        get() = FilterSection.entries.any { !isDefault(it) }
 }

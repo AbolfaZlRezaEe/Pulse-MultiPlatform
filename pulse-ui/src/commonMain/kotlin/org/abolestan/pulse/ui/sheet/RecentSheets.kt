@@ -50,7 +50,7 @@ private fun summaryParts(filters: ConsoleFilters): List<String> = buildList {
 }
 
 @Composable
-fun RecentFiltersSheet(controller: InspectorController) {
+internal fun RecentFiltersSheet(controller: InspectorController) {
     val colors = LocalInspectorColors.current
     val recent = controller.settings.recentFilters
     BottomSheet(
@@ -127,7 +127,7 @@ fun RecentFiltersSheet(controller: InspectorController) {
 }
 
 @Composable
-fun RecentSearchesSheet(controller: InspectorController) {
+internal fun RecentSearchesSheet(controller: InspectorController) {
     val colors = LocalInspectorColors.current
     val recent = controller.settings.recentSearches
     BottomSheet(

@@ -4,7 +4,7 @@ import org.abolestan.pulse.model.ResponseRecord
 import org.abolestan.pulse.model.stream.StreamDirection
 import org.abolestan.pulse.stream.WebSocketCapture
 
-class WebSocketTraffic(
+internal class WebSocketTraffic(
     recorder: NetworkRecorder,
     id: String,
     url: String,

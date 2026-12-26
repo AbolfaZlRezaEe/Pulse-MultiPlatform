@@ -67,7 +67,7 @@ private fun sessionTitle(session: SessionRecord): String {
 }
 
 @Composable
-fun SessionsSheet(
+internal fun SessionsSheet(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
 ) {

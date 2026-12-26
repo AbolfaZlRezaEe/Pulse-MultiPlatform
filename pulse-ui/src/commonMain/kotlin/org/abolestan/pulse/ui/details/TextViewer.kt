@@ -109,7 +109,7 @@ private suspend fun matches(
 }
 
 @Composable
-fun TextViewer(
+internal fun TextViewer(
     content: StyledContent?,
     dispatcher: CoroutineDispatcher,
     initialSearch: String = "",

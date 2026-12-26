@@ -61,7 +61,7 @@ const val CONSOLE_LIST_TAG = "inspectorConsoleList"
 private const val SEARCH_DEBOUNCE = 200L
 
 @Composable
-fun ConsoleScreen(
+internal fun ConsoleScreen(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
     searchFocus: FocusRequester,

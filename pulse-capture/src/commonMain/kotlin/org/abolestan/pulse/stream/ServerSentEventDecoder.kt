@@ -5,7 +5,7 @@ import org.abolestan.pulse.model.stream.StreamAttribute
 import org.abolestan.pulse.model.stream.StreamDirection
 import org.abolestan.pulse.model.stream.StreamEventKind
 
-class ServerSentEventDecoder(
+internal class ServerSentEventDecoder(
     private val payloadLimit: Long,
 ) {
     private companion object {

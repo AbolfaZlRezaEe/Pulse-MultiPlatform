@@ -31,7 +31,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun FilterEditorSheet(
+internal fun FilterEditorSheet(
     controller: InspectorController,
     initial: CustomFilter,
 ) {

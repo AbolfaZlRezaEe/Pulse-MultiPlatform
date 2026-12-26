@@ -8,7 +8,7 @@ import okio.Socket
 import okio.Source
 import java.io.IOException
 
-class CapturingSocket(
+internal class CapturingSocket(
     private val socket: Socket,
     private val onSent: (ByteArray) -> Unit,
     private val onReceived: (ByteArray) -> Unit,

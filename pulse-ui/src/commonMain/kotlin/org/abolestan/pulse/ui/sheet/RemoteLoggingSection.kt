@@ -48,7 +48,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun RemoteLoggingSection(controller: InspectorController) {
+internal fun RemoteLoggingSection(controller: InspectorController) {
     val logger = controller.remoteLogger ?: return
     val state by controller.remoteState.collectAsState()
     Spacer(Modifier.height(8.dp))

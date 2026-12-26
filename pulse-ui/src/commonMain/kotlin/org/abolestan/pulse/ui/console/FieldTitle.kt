@@ -6,7 +6,7 @@ import org.abolestan.pulse.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun fieldTitle(field: TaskField): String = when (field) {
+internal fun fieldTitle(field: TaskField): String = when (field) {
     TaskField.Method -> stringResource(Res.string.inspector_field_method)
     TaskField.RequestSize -> stringResource(Res.string.inspector_field_request_size)
     TaskField.ResponseSize -> stringResource(Res.string.inspector_field_response_size)

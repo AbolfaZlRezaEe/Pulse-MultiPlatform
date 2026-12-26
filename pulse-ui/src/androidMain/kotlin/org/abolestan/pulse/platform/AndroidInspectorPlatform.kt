@@ -29,7 +29,7 @@ import org.abolestan.pulse.store.SessionLock
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-class AndroidInspectorPlatform(
+internal class AndroidInspectorPlatform(
     private val context: Context,
 ) : InspectorPlatform {
     private companion object {

@@ -9,7 +9,7 @@ private val SOURCE = Regex("""\(([^()]+\.kt):(\d+):\d+\)\s*$""")
 private val COROUTINE = Regex("""\$(\w+)COROUTINE\$\d+$""")
 private val LAMBDA = Regex("""^(\w+)\$(\w+)(\$.*)?$""")
 
-actual fun sourceLocation(callSite: Throwable): SourceLocation? = callSite.getStackTrace()
+internal actual fun sourceLocation(callSite: Throwable): SourceLocation? = callSite.getStackTrace()
     .firstOrNull { frame ->
         "kfun:" in frame && "kfun:kotlin" !in frame && INSPECTOR_CLASS !in frame &&
             CallSiteFilter.ignoredPackages.none { it in frame }

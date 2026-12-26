@@ -45,7 +45,7 @@ import org.abolestan.pulse.ui.theme.InspectorIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun shareEntries(
+internal fun shareEntries(
     controller: InspectorController,
     entries: () -> List<InspectorEntry>,
     isCurlIncluded: Boolean,
@@ -66,7 +66,7 @@ fun shareEntries(
 }
 
 @Composable
-fun entryMenu(
+internal fun entryMenu(
     controller: InspectorController,
     entry: InspectorEntry,
     isDetails: Boolean = false,

@@ -2,7 +2,7 @@ package org.abolestan.pulse.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-data class InspectorColors(
+internal data class InspectorColors(
     val isDark: Boolean,
     val background: Color,
     val groupedBackground: Color,

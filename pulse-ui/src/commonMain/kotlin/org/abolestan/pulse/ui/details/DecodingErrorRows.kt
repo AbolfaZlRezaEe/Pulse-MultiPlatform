@@ -12,7 +12,7 @@ import org.abolestan.pulse.resources.inspector_missing_key
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun decodingErrorRows(error: DecodingErrorRecord): List<Pair<String, String>> = listOf(
+internal fun decodingErrorRows(error: DecodingErrorRecord): List<Pair<String, String>> = listOf(
     stringResource(Res.string.inspector_decoding_error) to error.kind.label,
     stringResource(Res.string.inspector_expected_type) to error.type,
     stringResource(Res.string.inspector_missing_key) to
@@ -22,5 +22,5 @@ fun decodingErrorRows(error: DecodingErrorRecord): List<Pair<String, String>> = 
 ).filter { (_, value) -> value.isNotEmpty() }
 
 @Composable
-fun decodingErrorSummary(error: DecodingErrorRecord): String =
+internal fun decodingErrorSummary(error: DecodingErrorRecord): String =
     decodingErrorRows(error).joinToString("\n") { (title, value) -> "$title: $value" }

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.abolestan.pulse.model.DecodingErrorKind
 import org.abolestan.pulse.model.DecodingErrorRecord
 
-class JsonPrinter(private val decodingError: DecodingErrorRecord? = null) {
+internal class JsonPrinter(private val decodingError: DecodingErrorRecord? = null) {
     private companion object {
         const val INDENT = "  "
     }

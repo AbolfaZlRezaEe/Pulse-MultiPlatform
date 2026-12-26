@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 const val SEARCH_FIELD_TAG = "inspectorSearchField"
 
 @Composable
-fun SearchBar(
+internal fun SearchBar(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,

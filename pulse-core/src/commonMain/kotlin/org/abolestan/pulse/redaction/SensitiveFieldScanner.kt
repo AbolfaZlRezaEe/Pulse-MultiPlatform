@@ -1,6 +1,6 @@
 package org.abolestan.pulse.redaction
 
-class SensitiveFieldScanner(
+internal class SensitiveFieldScanner(
     private val names: SensitiveNames,
     private val replacement: String,
 ) {

@@ -19,7 +19,7 @@ import org.abolestan.pulse.ui.theme.LocalInspectorColors
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun MatchOptionsRow(
+internal fun MatchOptionsRow(
     options: StringOptions,
     onChange: (StringOptions) -> Unit,
 ) {

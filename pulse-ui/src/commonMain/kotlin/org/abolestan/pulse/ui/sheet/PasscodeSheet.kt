@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 const val PASSCODE_FIELD_TAG = "passcode_field"
 
 @Composable
-fun PasscodeSheet(
+internal fun PasscodeSheet(
     controller: InspectorController,
     server: RemoteServer,
 ) {

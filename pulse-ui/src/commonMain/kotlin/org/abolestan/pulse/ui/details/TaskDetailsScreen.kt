@@ -62,13 +62,13 @@ import org.jetbrains.compose.resources.stringResource
 
 const val DETAILS_LIST_TAG = "details_list"
 
-fun shortTitle(url: String): String {
+internal fun shortTitle(url: String): String {
     val parts = UrlParts(url)
     return parts.path.trimEnd('/').substringAfterLast('/').ifEmpty { parts.host }
 }
 
 @Composable
-fun TaskDetailsScreen(
+internal fun TaskDetailsScreen(
     controller: InspectorController,
     task: NetworkTaskRecord,
 ) {

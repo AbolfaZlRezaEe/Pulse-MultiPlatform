@@ -24,7 +24,7 @@ private const val DEFAULT_ANIMATOR_SCALE = 1f
 private const val ANY_TYPE = "*/*"
 
 @Composable
-actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
+internal actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -38,7 +38,7 @@ actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit 
 }
 
 @Composable
-actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit {
+internal actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onFinished() }
     return {
@@ -47,7 +47,7 @@ actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit {
 }
 
 @Composable
-actual fun isMotionReduced(): Boolean {
+internal actual fun isMotionReduced(): Boolean {
     val resolver = LocalContext.current.contentResolver
     return remember(resolver) {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, DEFAULT_ANIMATOR_SCALE) == 0f
@@ -55,7 +55,7 @@ actual fun isMotionReduced(): Boolean {
 }
 
 @Composable
-actual fun rememberSettingsOpener(): (() -> Unit)? {
+internal actual fun rememberSettingsOpener(): (() -> Unit)? {
     val context = LocalContext.current
     return {
         context.startActivity(

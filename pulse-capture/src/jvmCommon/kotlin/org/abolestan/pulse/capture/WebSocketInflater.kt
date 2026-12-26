@@ -2,7 +2,7 @@ package org.abolestan.pulse.capture
 
 import java.util.zip.Inflater
 
-class WebSocketInflater(
+internal class WebSocketInflater(
     private val isContextKept: Boolean,
 ) {
     private companion object {

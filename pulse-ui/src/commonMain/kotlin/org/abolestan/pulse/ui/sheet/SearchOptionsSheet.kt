@@ -22,7 +22,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SearchOptionsSheet(controller: InspectorController) {
+internal fun SearchOptionsSheet(controller: InspectorController) {
     val colors = LocalInspectorColors.current
     val settings = controller.settings
     BottomSheet(

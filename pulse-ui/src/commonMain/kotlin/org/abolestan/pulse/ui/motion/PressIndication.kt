@@ -5,7 +5,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.DelegatableNode
 
-data class PressIndication(
+internal data class PressIndication(
     val color: Color,
     val isReduced: Boolean,
 ) : IndicationNodeFactory {

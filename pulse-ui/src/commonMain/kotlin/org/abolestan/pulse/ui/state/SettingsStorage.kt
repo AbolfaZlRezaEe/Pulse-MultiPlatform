@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 import okio.FileSystem
 import okio.Path
 
-class SettingsStorage(
+internal class SettingsStorage(
     private val fileSystem: FileSystem,
     private val directory: Path,
 ) {

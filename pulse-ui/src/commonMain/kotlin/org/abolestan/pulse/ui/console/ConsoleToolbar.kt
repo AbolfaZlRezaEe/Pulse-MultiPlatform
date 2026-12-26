@@ -78,7 +78,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun sortTitle(key: SortKey): String = stringResource(
+internal fun sortTitle(key: SortKey): String = stringResource(
     when (key) {
         SortKey.DATE -> Res.string.inspector_sort_date
         SortKey.DURATION -> Res.string.inspector_sort_duration
@@ -89,7 +89,7 @@ fun sortTitle(key: SortKey): String = stringResource(
 )
 
 @Composable
-fun groupTitle(key: GroupKey): String = stringResource(
+internal fun groupTitle(key: GroupKey): String = stringResource(
     when (key) {
         GroupKey.URL -> Res.string.inspector_group_url
         GroupKey.HOST -> Res.string.inspector_group_host
@@ -107,7 +107,7 @@ fun groupTitle(key: GroupKey): String = stringResource(
 )
 
 @Composable
-fun sortEntries(controller: InspectorController): List<MenuEntry> {
+internal fun sortEntries(controller: InspectorController): List<MenuEntry> {
     val keys = if (controller.settings.mode == ConsoleMode.LOGS) {
         listOf(SortKey.DATE, SortKey.LEVEL)
     } else {
@@ -135,7 +135,7 @@ fun sortEntries(controller: InspectorController): List<MenuEntry> {
 }
 
 @Composable
-fun groupEntries(
+internal fun groupEntries(
     controller: InspectorController,
     sectionIds: List<String>,
 ): List<MenuEntry> {
@@ -251,7 +251,7 @@ private fun Pill(
 }
 
 @Composable
-fun ConsoleToolbar(
+internal fun ConsoleToolbar(
     controller: InspectorController,
     sectionIds: List<String>,
 ) {

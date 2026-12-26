@@ -16,7 +16,7 @@ private val reasons = mapOf(
     504 to "Gateway Timeout", 505 to "HTTP Version Not Supported", 511 to "Network Authentication Required",
 )
 
-fun statusReason(code: Int): String = reasons[code] ?: when (code / 100) {
+internal fun statusReason(code: Int): String = reasons[code] ?: when (code / 100) {
     1 -> "Informational"
     2 -> "Success"
     3 -> "Redirection"

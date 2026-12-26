@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val LICENSE_FILE = "files/pulse_license.txt"
 
 @Composable
-fun SettingsSheet(controller: InspectorController) {
+internal fun SettingsSheet(controller: InspectorController) {
     val colors = LocalInspectorColors.current
     val license by produceState("") { value = Res.readBytes(LICENSE_FILE).decodeToString() }
     BottomSheet(

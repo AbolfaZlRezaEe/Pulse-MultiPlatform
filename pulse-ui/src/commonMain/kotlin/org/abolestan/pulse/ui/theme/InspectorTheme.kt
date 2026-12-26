@@ -78,10 +78,10 @@ private val darkColors = InspectorColors(
     number = Color(0xFFD0BF69),
 )
 
-val LocalInspectorColors = staticCompositionLocalOf { lightColors }
+internal val LocalInspectorColors = staticCompositionLocalOf { lightColors }
 
 @Composable
-fun InspectorTheme(
+internal fun InspectorTheme(
     isDark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
@@ -104,7 +104,7 @@ fun InspectorTheme(
     }
 }
 
-fun textStyle(
+internal fun textStyle(
     size: Int,
     color: Color,
     weight: FontWeight = FontWeight.Normal,
@@ -117,7 +117,7 @@ fun textStyle(
     letterSpacing = 0.sp,
 )
 
-fun monoStyle(
+internal fun monoStyle(
     size: Int,
     color: Color,
 ): TextStyle = textStyle(
@@ -126,7 +126,7 @@ fun monoStyle(
     lineHeight = (size * 1.42f).sp,
 ).copy(fontFamily = FontFamily.Monospace)
 
-fun tokenColor(
+internal fun tokenColor(
     kind: TokenKind,
     colors: InspectorColors,
 ): Color = when (kind) {

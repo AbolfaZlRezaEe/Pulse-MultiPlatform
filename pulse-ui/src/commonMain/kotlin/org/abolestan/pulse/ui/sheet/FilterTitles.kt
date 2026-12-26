@@ -8,7 +8,7 @@ import org.abolestan.pulse.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun fieldTitle(field: CustomField): String = stringResource(
+internal fun fieldTitle(field: CustomField): String = stringResource(
     when (field) {
         CustomField.URL -> Res.string.inspector_field_url
         CustomField.HOST -> Res.string.inspector_field_host
@@ -27,7 +27,7 @@ fun fieldTitle(field: CustomField): String = stringResource(
 )
 
 @Composable
-fun ruleTitle(rule: MatchRule): String = stringResource(
+internal fun ruleTitle(rule: MatchRule): String = stringResource(
     when (rule) {
         MatchRule.CONTAINS -> Res.string.inspector_rule_contains
         MatchRule.MATCHES -> Res.string.inspector_rule_matches
@@ -38,7 +38,7 @@ fun ruleTitle(rule: MatchRule): String = stringResource(
 )
 
 @Composable
-fun kindTitle(kind: MatchKind): String = stringResource(
+internal fun kindTitle(kind: MatchKind): String = stringResource(
     when (kind) {
         MatchKind.TEXT -> Res.string.inspector_match_text
         MatchKind.WORDS -> Res.string.inspector_match_words

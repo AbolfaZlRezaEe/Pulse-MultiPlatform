@@ -1,6 +1,6 @@
 package org.abolestan.pulse.redaction
 
-class LogTextScanner(
+internal class LogTextScanner(
     private val names: SensitiveNames,
     private val replacement: String,
 ) {

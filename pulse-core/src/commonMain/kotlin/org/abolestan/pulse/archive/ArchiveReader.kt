@@ -22,7 +22,7 @@ import org.abolestan.pulse.model.TransactionRecord
 import org.abolestan.pulse.model.TransferSizeRecord
 import kotlin.uuid.Uuid
 
-class ArchiveReader(
+internal class ArchiveReader(
     private val fileSystem: FileSystem,
     private val temporaryDirectory: Path,
     private val source: Path,

@@ -90,7 +90,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TextScreen(
+internal fun TextScreen(
     controller: InspectorController,
     task: NetworkTaskRecord,
     route: InspectorRoute.Text,

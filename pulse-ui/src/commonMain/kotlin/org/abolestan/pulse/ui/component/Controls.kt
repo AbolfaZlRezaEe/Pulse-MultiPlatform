@@ -46,7 +46,7 @@ import org.abolestan.pulse.ui.theme.LocalInspectorColors
 import org.abolestan.pulse.ui.theme.textStyle
 
 @Composable
-fun Switch(
+internal fun Switch(
     isOn: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
@@ -72,7 +72,7 @@ fun Switch(
 }
 
 @Composable
-fun Checkbox(isChecked: Boolean) {
+internal fun Checkbox(isChecked: Boolean) {
     val colors = LocalInspectorColors.current
     val fill by animateFloatAsState(if (isChecked) 1f else 0f, controlSpec())
     Box {
@@ -96,7 +96,7 @@ fun Checkbox(isChecked: Boolean) {
 }
 
 @Composable
-fun Segmented(
+internal fun Segmented(
     options: List<String>,
     selected: Int,
     onSelect: (Int) -> Unit,
@@ -150,7 +150,7 @@ fun Segmented(
 }
 
 @Composable
-fun FormField(
+internal fun FormField(
     value: String,
     placeholder: String,
     onValueChange: (String) -> Unit,
@@ -187,7 +187,7 @@ fun FormField(
 }
 
 @Composable
-fun <T> Picker(
+internal fun <T> Picker(
     selected: T,
     options: List<T>,
     title: @Composable (T) -> String,
@@ -225,7 +225,7 @@ fun <T> Picker(
 }
 
 @Composable
-fun DashedPill(
+internal fun DashedPill(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

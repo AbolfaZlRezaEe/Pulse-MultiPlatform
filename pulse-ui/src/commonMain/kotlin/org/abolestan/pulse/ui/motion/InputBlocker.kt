@@ -8,7 +8,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 
 @Composable
-fun Modifier.blockInput(isBlocked: () -> Boolean): Modifier {
+internal fun Modifier.blockInput(isBlocked: () -> Boolean): Modifier {
     val currentIsBlocked by rememberUpdatedState(isBlocked)
     return pointerInput(Unit) {
         awaitPointerEventScope {

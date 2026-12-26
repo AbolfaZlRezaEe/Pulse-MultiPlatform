@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TransactionScreen(
+internal fun TransactionScreen(
     controller: InspectorController,
     transaction: TransactionRecord,
 ) {

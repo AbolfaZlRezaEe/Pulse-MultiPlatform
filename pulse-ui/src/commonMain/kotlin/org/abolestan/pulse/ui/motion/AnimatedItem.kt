@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun LazyItemScope.animatedItem(isAnimated: Boolean): Modifier = if (isAnimated && !LocalReducedMotion.current) {
+internal fun LazyItemScope.animatedItem(isAnimated: Boolean): Modifier = if (isAnimated && !LocalReducedMotion.current) {
     Modifier.animateItem(
         fadeInSpec = controlSpec(),
         placementSpec = controlSpec(),

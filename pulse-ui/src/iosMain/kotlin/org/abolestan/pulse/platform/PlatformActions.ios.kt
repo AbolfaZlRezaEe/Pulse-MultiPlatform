@@ -13,7 +13,7 @@ import platform.UIKit.UIDocumentPickerViewController
 import platform.UniformTypeIdentifiers.UTTypeItem
 
 @Composable
-actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
+internal actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
     val presenter = LocalUIViewController.current
     val currentOnPicked by rememberUpdatedState(onPicked)
     val delegate = remember { ArchivePickerDelegate { currentOnPicked(it) } }
@@ -28,13 +28,13 @@ actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit 
 }
 
 @Composable
-actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit = onFinished
+internal actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit = onFinished
 
 @Composable
-actual fun isMotionReduced(): Boolean = remember { UIAccessibilityIsReduceMotionEnabled() }
+internal actual fun isMotionReduced(): Boolean = remember { UIAccessibilityIsReduceMotionEnabled() }
 
 @Composable
-actual fun rememberSettingsOpener(): (() -> Unit)? = {
+internal actual fun rememberSettingsOpener(): (() -> Unit)? = {
     NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
         UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
     }

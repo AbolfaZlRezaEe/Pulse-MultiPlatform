@@ -47,7 +47,7 @@ private const val FILE_NAME = "event.txt"
 private const val MIME_TYPE = "text/plain"
 
 @Composable
-fun StreamEventScreen(
+internal fun StreamEventScreen(
     controller: InspectorController,
     event: StreamEventRecord,
 ) {

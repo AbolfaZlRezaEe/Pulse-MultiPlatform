@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import org.abolestan.pulse.ui.motion.LocalPresentation
 
 @Composable
-fun Scrim(onClick: () -> Unit) {
+internal fun Scrim(onClick: () -> Unit) {
     val presentation = LocalPresentation.current
     Box(
         modifier = Modifier

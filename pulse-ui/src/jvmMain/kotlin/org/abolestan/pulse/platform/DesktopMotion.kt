@@ -3,14 +3,14 @@ package org.abolestan.pulse.platform
 import java.awt.Toolkit
 import java.util.concurrent.TimeUnit
 
-object DesktopMotion {
+internal object DesktopMotion {
     private const val TIMEOUT_SECONDS = 2L
     private const val GTK_ANIMATIONS = "gnome.Net/EnableAnimations"
     private const val ENABLED = "1"
     private val macCommand = listOf("/usr/bin/defaults", "read", "com.apple.universalaccess", "reduceMotion")
 
     fun isReduced(): Boolean = runCatching {
-        if (System.getProperty("os.name").startsWith("Mac")) {
+        if (DesktopOperatingSystem.current == DesktopOperatingSystem.MAC_OS) {
             isMacMotionReduced()
         } else {
             Toolkit.getDefaultToolkit().getDesktopProperty(GTK_ANIMATIONS) == 0

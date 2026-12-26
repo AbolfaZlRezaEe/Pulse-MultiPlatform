@@ -7,7 +7,7 @@ import okio.BufferedSink
 import okio.ForwardingSink
 import okio.buffer
 
-class CapturedRequestBody(
+internal class CapturedRequestBody(
     private val body: RequestBody,
     limit: Long,
 ) : RequestBody() {

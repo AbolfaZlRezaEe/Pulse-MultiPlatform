@@ -16,7 +16,7 @@ import androidx.compose.ui.node.DrawModifierNode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-class PressIndicationNode(
+internal class PressIndicationNode(
     private val interactionSource: InteractionSource,
     private val color: Color,
     private val isReduced: Boolean,

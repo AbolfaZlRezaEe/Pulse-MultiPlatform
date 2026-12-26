@@ -41,7 +41,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun MessageScreen(
+internal fun MessageScreen(
     controller: InspectorController,
     message: LogMessageRecord,
 ) {
@@ -68,7 +68,7 @@ fun MessageScreen(
 }
 
 @Composable
-fun MessageDetailsScreen(
+internal fun MessageDetailsScreen(
     controller: InspectorController,
     message: LogMessageRecord,
 ) {

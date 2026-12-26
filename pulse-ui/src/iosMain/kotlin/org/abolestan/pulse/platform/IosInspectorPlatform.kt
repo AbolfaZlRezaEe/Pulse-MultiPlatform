@@ -54,7 +54,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
-class IosInspectorPlatform : InspectorPlatform {
+internal class IosInspectorPlatform : InspectorPlatform {
     private companion object {
         const val STORE_DIRECTORY = "pulse"
         const val SHARE_DIRECTORY = "pulse_share"

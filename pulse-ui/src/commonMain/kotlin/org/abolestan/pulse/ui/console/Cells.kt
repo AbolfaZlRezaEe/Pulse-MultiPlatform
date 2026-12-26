@@ -71,7 +71,7 @@ private const val METHOD_SIZE_OFFSET = 2
 private const val DEFAULT_LABEL = "default"
 private const val MESSAGE_PREVIEW_LENGTH = 4_000
 
-fun stateColor(
+internal fun stateColor(
     state: TaskState,
     colors: InspectorColors,
 ): Color = when (state) {
@@ -80,7 +80,7 @@ fun stateColor(
     TaskState.FAILURE -> colors.red
 }
 
-fun levelColor(
+internal fun levelColor(
     level: LogLevel,
     colors: InspectorColors,
 ): Color = when (level) {
@@ -91,7 +91,7 @@ fun levelColor(
 }
 
 @Composable
-fun statusTitle(task: NetworkTaskRecord): String = when (task.state) {
+internal fun statusTitle(task: NetworkTaskRecord): String = when (task.state) {
     TaskState.PENDING -> {
         val title = stringResource(
             when (task.taskType) {
@@ -119,7 +119,7 @@ fun statusTitle(task: NetworkTaskRecord): String = when (task.state) {
     }
 }
 
-fun highlighted(
+internal fun highlighted(
     text: String,
     ranges: List<IntRange>,
     base: Color,
@@ -138,7 +138,7 @@ fun highlighted(
 }
 
 @Composable
-fun CellContainer(
+internal fun CellContainer(
     onClick: () -> Unit,
     menu: @Composable () -> List<MenuEntry>,
     modifier: Modifier = Modifier,
@@ -226,7 +226,7 @@ private fun cellStyle(
 ): TextStyle = if (isMonospaced) monoStyle(size = size - 1, color = color) else textStyle(size = size, color = color)
 
 @Composable
-fun TaskCell(
+internal fun TaskCell(
     task: NetworkTaskRecord,
     urlRanges: List<IntRange>? = null,
 ) {
@@ -368,7 +368,7 @@ private fun TaskFooter(
 }
 
 @Composable
-fun MessageCell(message: LogMessageRecord) {
+internal fun MessageCell(message: LogMessageRecord) {
     val colors = LocalInspectorColors.current
     val settings = LocalInspectorDelegate.current.displaySettings
     val color = levelColor(message.level, colors)

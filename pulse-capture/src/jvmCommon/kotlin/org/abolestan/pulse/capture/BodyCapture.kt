@@ -2,7 +2,7 @@ package org.abolestan.pulse.capture
 
 import okio.Buffer
 
-class BodyCapture(
+internal class BodyCapture(
     private val limit: Long,
 ) {
     private val captured = Buffer()

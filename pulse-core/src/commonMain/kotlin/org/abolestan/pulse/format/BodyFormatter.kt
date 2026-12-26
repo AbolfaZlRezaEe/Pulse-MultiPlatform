@@ -24,7 +24,7 @@ fun bodyKind(
     }
 }
 
-fun isTextual(data: ByteArray): Boolean = textOrNull(data) != null
+internal fun isTextual(data: ByteArray): Boolean = textOrNull(data) != null
 
 fun textOrNull(data: ByteArray): String? {
     if (data.any { it == 0.toByte() }) return null

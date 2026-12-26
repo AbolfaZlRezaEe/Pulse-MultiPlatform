@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-class ListMotion(private val timeSource: TimeSource = TimeSource.Monotonic) {
+internal class ListMotion(private val timeSource: TimeSource = TimeSource.Monotonic) {
     private companion object {
         const val MAXIMUM_CHANGE = 3
         val quietPeriod = 400.milliseconds

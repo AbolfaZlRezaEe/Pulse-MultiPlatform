@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 import okio.Path.Companion.toOkioPath
 
 @Composable
-actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
+internal actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit {
     val currentOnPicked by rememberUpdatedState(onPicked)
     return remember {
         {
@@ -50,10 +50,10 @@ actual fun rememberArchivePicker(onPicked: (PickedArchive) -> Unit): () -> Unit 
 }
 
 @Composable
-actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit = onFinished
+internal actual fun rememberLocalNetworkRequest(onFinished: () -> Unit): () -> Unit = onFinished
 
 @Composable
-actual fun isMotionReduced(): Boolean {
+internal actual fun isMotionReduced(): Boolean {
     val isReduced by produceState(false) {
         value = withContext(Dispatchers.IO) { DesktopMotion.isReduced() }
     }
@@ -61,4 +61,4 @@ actual fun isMotionReduced(): Boolean {
 }
 
 @Composable
-actual fun rememberSettingsOpener(): (() -> Unit)? = null
+internal actual fun rememberSettingsOpener(): (() -> Unit)? = null

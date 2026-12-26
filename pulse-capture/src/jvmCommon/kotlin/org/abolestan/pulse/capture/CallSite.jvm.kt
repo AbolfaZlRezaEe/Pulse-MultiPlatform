@@ -2,7 +2,7 @@ package org.abolestan.pulse.capture
 
 private val GENERATED_METHODS = setOf("invoke", "invokeSuspend", "resumeWith", "run")
 
-actual fun sourceLocation(callSite: Throwable): SourceLocation? {
+internal actual fun sourceLocation(callSite: Throwable): SourceLocation? {
     val frame = callSite.stackTrace.firstOrNull {
         !it.className.startsWith(INSPECTOR_CLASS) &&
             CallSiteFilter.ignoredPackages.none(it.className::startsWith)

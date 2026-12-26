@@ -72,6 +72,10 @@ class InspectorController(
     var isExportFailed by mutableStateOf(false)
     val remoteState: StateFlow<RemoteState> = remoteLogger?.state ?: MutableStateFlow(RemoteState())
     val routes = mutableStateListOf<InspectorRoute>()
+    val isOverlayShown: Boolean
+        get() = isArchiveBroken || isExportFailed || passcodeServer != null || editedFilter != null || sheet != null
+    val canGoBack: Boolean
+        get() = isOverlayShown || routes.isNotEmpty() || isSelecting || isSearching
 
     init {
         store.loadHistory()
@@ -95,11 +99,6 @@ class InspectorController(
         }
         return true
     }
-
-    val isOverlayShown: Boolean
-        get() = isArchiveBroken || isExportFailed || passcodeServer != null || editedFilter != null || sheet != null
-    val canGoBack: Boolean
-        get() = isOverlayShown || routes.isNotEmpty() || isSelecting || isSearching
 
     fun updateSettings(transform: (ConsoleSettings) -> ConsoleSettings) {
         val updated = transform(settings)

@@ -7,7 +7,7 @@ import org.abolestan.pulse.model.NetworkTaskRecord
 import org.abolestan.pulse.model.TaskState
 import org.abolestan.pulse.model.TaskType
 
-class TaskFormatter(
+internal class TaskFormatter(
     private val task: NetworkTaskRecord,
     private val delegate: InspectorDelegate,
 ) {

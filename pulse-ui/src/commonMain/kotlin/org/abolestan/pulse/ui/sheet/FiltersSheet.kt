@@ -46,16 +46,12 @@ import org.abolestan.pulse.ui.theme.LocalInspectorColors
 import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
-internal const val COLLAPSED_HOSTS = 3
-
 private const val HALF_HOUR = 1_800_000L
 
 private const val HOUR = 3_600_000L
 
-internal val httpMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
-
 @Composable
-fun FiltersSheet(
+internal fun FiltersSheet(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
 ) {

@@ -40,7 +40,7 @@ internal object WindowsFileDialog {
         title: String,
         extensions: Set<String>,
         allowMultiple: Boolean,
-    ): List<File> = ComApartment.use(ComApartment.Mode.SINGLE_THREADED) {
+    ): List<File> = ComApartment.use {
         createDialog(DIALOG_CLASS, FILE_OPEN_DIALOG).use { dialog ->
             setTitle(dialog = dialog, title = title)
             dialog.call(DIALOG_SET_OPTIONS, optionsFor(allowMultiple))
@@ -52,7 +52,7 @@ internal object WindowsFileDialog {
     fun save(
         owner: Window?,
         fileName: String,
-    ): File? = ComApartment.use(ComApartment.Mode.SINGLE_THREADED) {
+    ): File? = ComApartment.use {
         createDialog(SAVE_DIALOG_CLASS, FILE_SAVE_DIALOG).use { dialog ->
             dialog.call(DIALOG_SET_OPTIONS, OPTION_FORCE_FILE_SYSTEM or OPTION_OVERWRITE_PROMPT)
             dialog.call(DIALOG_SET_FILE_NAME, WString(fileName))

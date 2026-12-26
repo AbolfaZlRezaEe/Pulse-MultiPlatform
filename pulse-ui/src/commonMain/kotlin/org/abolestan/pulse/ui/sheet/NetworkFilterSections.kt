@@ -44,6 +44,10 @@ import org.abolestan.pulse.ui.theme.LocalInspectorColors
 import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
+private const val COLLAPSED_HOSTS = 3
+
+private val httpMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+
 @Composable
 internal fun ResponseSection(controller: InspectorController) {
     val filters = controller.filters

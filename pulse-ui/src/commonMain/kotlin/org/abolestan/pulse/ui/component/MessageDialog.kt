@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val ENTER_SCALE = 0.12f
 
 @Composable
-fun MessageDialog(
+internal fun MessageDialog(
     title: String,
     text: String,
     onDismiss: () -> Unit,

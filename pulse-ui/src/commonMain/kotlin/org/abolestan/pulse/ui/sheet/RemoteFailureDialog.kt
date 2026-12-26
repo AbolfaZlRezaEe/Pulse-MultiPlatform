@@ -13,7 +13,7 @@ import org.abolestan.pulse.ui.state.InspectorController
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun RemoteFailureDialog(controller: InspectorController) {
+internal fun RemoteFailureDialog(controller: InspectorController) {
     val state by controller.remoteState.collectAsState()
     Presentation(state.failure) { failure ->
         MessageDialog(

@@ -39,7 +39,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun StoreDetailsScreen(
+internal fun StoreDetailsScreen(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
 ) {

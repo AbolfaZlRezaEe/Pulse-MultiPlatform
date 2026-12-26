@@ -4,7 +4,7 @@ import org.abolestan.pulse.model.CodingKeyRecord
 import org.abolestan.pulse.model.DecodingErrorKind
 import org.abolestan.pulse.model.DecodingErrorRecord
 
-class DecodingErrorParser {
+internal class DecodingErrorParser {
     private companion object {
         const val INPUT_MARKER = "JSON input:"
         const val CAUSE_LIMIT = 5

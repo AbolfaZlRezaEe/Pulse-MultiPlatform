@@ -9,7 +9,7 @@ import org.abolestan.pulse.format.localDateTime
 
 private val datePattern = Regex("""(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?""")
 
-fun parseFilterDate(text: String): Long? {
+internal fun parseFilterDate(text: String): Long? {
     val match = datePattern.matchEntire(text.trim()) ?: return null
     val values = match.groupValues.drop(1).map { it.toIntOrNull() ?: 0 }
     return runCatching {
@@ -19,10 +19,10 @@ fun parseFilterDate(text: String): Long? {
     }.getOrNull()
 }
 
-fun filterDateText(millis: Long): String {
+internal fun filterDateText(millis: Long): String {
     val time = localDateTime(millis)
     fun pad(value: Int) = value.toString().padStart(2, '0')
     return "${time.date} ${pad(time.hour)}:${pad(time.minute)}"
 }
 
-fun startOfDay(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+internal fun startOfDay(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()

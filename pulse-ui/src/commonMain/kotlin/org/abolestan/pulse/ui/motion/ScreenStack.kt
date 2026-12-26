@@ -29,7 +29,7 @@ private const val PARALLAX = 0.3f
 private const val DIM = 0.12f
 
 @Composable
-fun ScreenStack(
+internal fun ScreenStack(
     routes: List<InspectorRoute>,
     isBackEnabled: Boolean,
     onBack: () -> Unit,

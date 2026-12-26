@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val ERROR_STATUS = 400
 
 @Composable
-fun MetricsScreen(
+internal fun MetricsScreen(
     controller: InspectorController,
     task: NetworkTaskRecord,
 ) {

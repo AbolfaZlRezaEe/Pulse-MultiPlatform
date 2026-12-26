@@ -2,4 +2,4 @@ package org.abolestan.pulse.ui.motion
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-val LocalPresentation = staticCompositionLocalOf { PresentationState(1f) }
+internal val LocalPresentation = staticCompositionLocalOf { PresentationState(1f) }

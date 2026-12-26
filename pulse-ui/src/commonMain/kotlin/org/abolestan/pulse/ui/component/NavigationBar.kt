@@ -21,7 +21,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun NavigationBar(
+internal fun NavigationBar(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,

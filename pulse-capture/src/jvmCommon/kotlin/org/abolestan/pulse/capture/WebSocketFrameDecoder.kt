@@ -5,7 +5,7 @@ import org.abolestan.pulse.model.stream.StreamDirection
 import org.abolestan.pulse.stream.WebSocketFrameType
 import org.abolestan.pulse.stream.WebSocketMessage
 
-class WebSocketFrameDecoder(
+internal class WebSocketFrameDecoder(
     private val direction: StreamDirection,
     private val payloadLimit: Long,
     private val inflater: WebSocketInflater?,

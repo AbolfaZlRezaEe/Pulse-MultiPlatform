@@ -53,7 +53,7 @@ private const val DISMISS_PROGRESS = 0.7f
 private val DISMISS_VELOCITY = 1_000.dp
 
 @Composable
-fun BottomSheet(
+internal fun BottomSheet(
     title: String,
     onDismiss: () -> Unit,
     leading: @Composable () -> Unit = {},
@@ -143,7 +143,7 @@ fun BottomSheet(
 }
 
 @Composable
-fun SheetTextButton(
+internal fun SheetTextButton(
     text: String,
     onClick: () -> Unit,
     isEnabled: Boolean = true,
@@ -165,7 +165,7 @@ fun SheetTextButton(
 }
 
 @Composable
-fun SheetConfirmButton(
+internal fun SheetConfirmButton(
     description: String,
     onClick: () -> Unit,
 ) {

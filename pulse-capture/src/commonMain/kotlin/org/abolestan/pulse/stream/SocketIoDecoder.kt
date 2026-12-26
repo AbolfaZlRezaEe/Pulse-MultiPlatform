@@ -8,7 +8,7 @@ import org.abolestan.pulse.model.stream.StreamAttribute
 import org.abolestan.pulse.model.stream.StreamDirection
 import org.abolestan.pulse.model.stream.StreamEventKind
 
-class SocketIoDecoder {
+internal class SocketIoDecoder {
     companion object {
         const val DEFAULT_NAMESPACE = "/"
         private const val PATH = "/socket.io"

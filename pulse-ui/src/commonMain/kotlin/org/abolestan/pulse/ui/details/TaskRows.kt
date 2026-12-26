@@ -41,12 +41,12 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CardSeparator(start: Int = 24) {
+internal fun CardSeparator(start: Int = 24) {
     Separator(Modifier.padding(start = start.dp, end = 20.dp))
 }
 
 @Composable
-fun StatusRow(
+internal fun StatusRow(
     task: NetworkTaskRecord,
     statusCode: Int? = null,
 ) {
@@ -81,7 +81,7 @@ fun StatusRow(
 }
 
 @Composable
-fun RequestInfoRow(
+internal fun RequestInfoRow(
     task: NetworkTaskRecord,
     onClick: () -> Unit,
 ) {
@@ -129,7 +129,7 @@ internal fun BodyRow(
 }
 
 @Composable
-fun MenuCell(
+internal fun MenuCell(
     icon: InspectorIcon,
     tint: Color,
     title: String,

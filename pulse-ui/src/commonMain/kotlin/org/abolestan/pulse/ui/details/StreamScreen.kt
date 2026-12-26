@@ -84,13 +84,13 @@ import org.abolestan.pulse.ui.theme.monoStyle
 import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
-const val STREAM_LIST_TAG = "inspectorStreamList"
+internal const val STREAM_LIST_TAG = "inspectorStreamList"
 
 private const val PREVIEW_LENGTH = 1_000
 private const val PREVIEW_LINES = 4
 private val directions = listOf(null, StreamDirection.RECEIVED, StreamDirection.SENT)
 
-fun streamColor(
+internal fun streamColor(
     event: StreamEventRecord,
     colors: InspectorColors,
 ) = when {
@@ -100,7 +100,7 @@ fun streamColor(
     else -> colors.secondary
 }
 
-fun streamIcon(event: StreamEventRecord): InspectorIcon = when {
+internal fun streamIcon(event: StreamEventRecord): InspectorIcon = when {
     event.kind == StreamEventKind.ERROR || event.kind == StreamEventKind.CONNECT_ERROR ->
         InspectorIcons.errorOctagonFill
     event.direction == StreamDirection.SENT -> InspectorIcons.arrowUpCircleFill
@@ -123,7 +123,7 @@ private fun filtered(
 }
 
 @Composable
-fun StreamScreen(
+internal fun StreamScreen(
     controller: InspectorController,
     task: NetworkTaskRecord,
 ) {

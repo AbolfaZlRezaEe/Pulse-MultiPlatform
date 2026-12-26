@@ -12,7 +12,7 @@ import kotlin.time.Instant
 private const val PRECISE_DIGITS = 3
 private val monthNames = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
-fun decimal(
+internal fun decimal(
     value: Double,
     digits: Int,
 ): String {
@@ -80,4 +80,4 @@ fun formatFileDate(millis: Long): String {
         "${time.hour.twoDigits()}-${time.minute.twoDigits()}"
 }
 
-fun formatIsoDate(millis: Long): String = Instant.fromEpochMilliseconds(millis).toString()
+internal fun formatIsoDate(millis: Long): String = Instant.fromEpochMilliseconds(millis).toString()

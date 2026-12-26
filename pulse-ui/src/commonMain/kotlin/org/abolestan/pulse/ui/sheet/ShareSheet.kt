@@ -42,7 +42,7 @@ import org.abolestan.pulse.ui.theme.textStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ShareSheet(
+internal fun ShareSheet(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
 ) {

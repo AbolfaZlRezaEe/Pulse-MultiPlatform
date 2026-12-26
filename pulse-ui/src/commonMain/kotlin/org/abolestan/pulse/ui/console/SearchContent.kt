@@ -61,7 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val RECENT_PILLS = 3
 private const val SUGGESTION_LIMIT = 3
 
-fun filterSuggestions(
+internal fun filterSuggestions(
     snapshot: InspectorSnapshot,
     term: String,
 ): List<Pair<CustomField, String>> {
@@ -84,7 +84,7 @@ fun filterSuggestions(
         .take(SUGGESTION_LIMIT)
 }
 
-fun applySuggestion(
+internal fun applySuggestion(
     controller: InspectorController,
     suggestion: Pair<CustomField, String>,
 ): CustomFilter {
@@ -100,7 +100,7 @@ fun applySuggestion(
 }
 
 @Composable
-fun SearchSuggestions(
+internal fun SearchSuggestions(
     controller: InspectorController,
     snapshot: InspectorSnapshot,
 ) {
@@ -197,7 +197,7 @@ fun SearchSuggestions(
 }
 
 @Composable
-fun OccurrenceRow(
+internal fun OccurrenceRow(
     controller: InspectorController,
     taskId: String,
     occurrence: SearchOccurrence,

@@ -41,7 +41,7 @@ import org.abolestan.pulse.ui.theme.monoStyle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CookiesScreen(
+internal fun CookiesScreen(
     controller: InspectorController,
     task: NetworkTaskRecord,
     isRequest: Boolean,

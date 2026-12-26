@@ -41,8 +41,6 @@ internal class ComObject(
         vararg arguments: Any?,
     ): ComObject = create { reference -> invoke(index = index, arguments = arrayOf(*arguments, reference)) }
 
-    fun asArgument(): Pointer = pointer
-
     private fun invoke(
         index: Int,
         arguments: Array<out Any?>,

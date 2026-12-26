@@ -15,9 +15,9 @@ private const val CONTROL_STIFFNESS = 700f
 private const val PROGRESS_THRESHOLD = 0.001f
 private const val FADE_DURATION = 180
 
-val LocalReducedMotion = staticCompositionLocalOf { false }
+internal val LocalReducedMotion = staticCompositionLocalOf { false }
 
-fun screenSpec(isReduced: Boolean): AnimationSpec<Float> = if (isReduced) {
+internal fun screenSpec(isReduced: Boolean): AnimationSpec<Float> = if (isReduced) {
     tween(FADE_DURATION)
 } else {
     spring(
@@ -29,7 +29,7 @@ fun screenSpec(isReduced: Boolean): AnimationSpec<Float> = if (isReduced) {
 
 @Composable
 @ReadOnlyComposable
-fun <T> controlSpec(): FiniteAnimationSpec<T> = if (LocalReducedMotion.current) {
+internal fun <T> controlSpec(): FiniteAnimationSpec<T> = if (LocalReducedMotion.current) {
     snap()
 } else {
     spring(

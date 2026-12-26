@@ -66,6 +66,12 @@ object Pulse {
 
     var delegate: InspectorDelegate = DefaultInspectorDelegate
 
+    var ignoredCallSitePackages: Set<String>
+        get() = CallSiteFilter.ignoredPackages
+        set(value) {
+            CallSiteFilter.ignoredPackages = value
+        }
+
     private val _isOpen = MutableStateFlow(false)
     val isOpen: StateFlow<Boolean> = _isOpen.asStateFlow()
 
@@ -94,12 +100,6 @@ object Pulse {
         }
         remoteLogger.start()
     }
-
-    var ignoredCallSitePackages: Set<String>
-        get() = CallSiteFilter.ignoredPackages
-        set(value) {
-            CallSiteFilter.ignoredPackages = value
-        }
 
     fun log(
         level: LogLevel,
