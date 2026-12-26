@@ -1,0 +1,37 @@
+package org.abolestan.pulse.export
+
+import org.abolestan.pulse.format.StyledContent
+import org.abolestan.pulse.format.formatBody
+import org.abolestan.pulse.format.formatBytes
+import org.abolestan.pulse.format.formatTimestamp
+import org.abolestan.pulse.format.hexDump
+import org.abolestan.pulse.model.stream.StreamEventRecord
+import kotlin.io.encoding.Base64
+
+private const val SEPARATOR = " · "
+
+fun streamTranscript(events: List<StreamEventRecord>): StyledContent {
+    val document = TextDocument()
+    events.forEachIndexed { index, event ->
+        if (index > 0) document.line("")
+        document.secondary(streamEventHeader(event))
+        streamPayload(event)?.let(document::content)
+    }
+    return document.build()
+}
+
+fun streamEventHeader(event: StreamEventRecord): String = listOfNotNull(
+    "${formatTimestamp(event.createdAt)} ${event.direction.symbol} ${event.title}",
+    event.kind.title.takeIf { event.name.isNotEmpty() },
+    streamAttributes(event).ifEmpty { null },
+    formatBytes(event.size).takeIf { event.size > 0 },
+).joinToString(SEPARATOR)
+
+fun streamAttributes(event: StreamEventRecord): String =
+    event.attributes.entries.joinToString(SEPARATOR) { "${it.key.title}: ${it.value}" }
+
+fun streamPayload(event: StreamEventRecord): StyledContent? = when {
+    event.binary != null -> hexDump(Base64.decode(event.binary))
+    event.text.isEmpty() -> null
+    else -> formatBody(event.text.encodeToByteArray(), null)
+}

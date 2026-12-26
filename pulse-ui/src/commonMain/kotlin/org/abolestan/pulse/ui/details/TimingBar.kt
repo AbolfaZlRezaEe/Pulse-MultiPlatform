@@ -1,0 +1,10 @@
+package org.abolestan.pulse.ui.details
+
+import androidx.compose.ui.graphics.Color
+
+class TimingBar(
+    val title: String,
+    val start: Long,
+    val end: Long,
+    val color: Color,
+)

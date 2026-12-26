@@ -1,0 +1,12 @@
+package org.abolestan.pulse.ui.state
+
+enum class TextSource {
+    REQUEST_BODY,
+    RESPONSE_BODY,
+    REQUEST_HEADERS,
+    RESPONSE_HEADERS,
+    REQUEST_DETAILS,
+    CURL,
+    ERROR_DETAILS,
+    STREAM_EVENTS,
+}
