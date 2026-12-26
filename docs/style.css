@@ -52,6 +52,16 @@ code{font-family:var(--mono);font-size:14px;line-height:20px}
 .overlay.open a:nth-child(5){transition-delay:.25s}
 .overlay.open a:nth-child(6){transition-delay:.3s}
 
+/* soft glow behind everything: pre blurred, so only transform and opacity ever change */
+.aura{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aura div{position:absolute;left:50%;width:max(1200px,110vw);margin-left:calc(max(1200px,110vw) / -2);will-change:transform}
+.aura div:first-child{top:-4vh}
+.aura div:last-child{top:56vh}
+.aura img{width:100%;max-width:none;opacity:.2;animation:breathe 5s ease-in-out infinite,drift 23s ease-in-out infinite alternate}
+.aura div:last-child img{opacity:.14;scale:-1 1;animation-delay:-2.5s,-11s}
+@keyframes breathe{0%,100%{opacity:.1}12%{opacity:.24}24%{opacity:.14}36%{opacity:.2}}
+@keyframes drift{from{transform:translate3d(-6%,0,0) scale(1)}to{transform:translate3d(6%,3%,0) scale(1.08)}}
+
 /* the travelling pulse */
 .wires{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .trace{position:absolute;left:0;top:0;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -79,11 +89,7 @@ html:not(.js) .node{color:var(--text)}
 
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:160px;min-height:min(100vh,880px)}
 .lockup{display:flex;align-items:center;gap:16px;margin-bottom:32px}
-.lockup img{animation:beat 1.6s var(--ease) infinite}
 .lockup span{font-size:36px;line-height:40px}
-.mark path{stroke-dasharray:100;animation:draw 1.6s var(--ease) infinite}
-@keyframes beat{0%,28%,100%{transform:scale(1)}10%{transform:scale(1.1)}19%{transform:scale(1.02)}}
-@keyframes draw{0%{stroke-dashoffset:100}45%,100%{stroke-dashoffset:0}}
 .lead{max-width:560px;margin:16px 0 32px;font-size:20px;line-height:28px;color:var(--muted)}
 .actions{margin-bottom:16px}
 .hero-copy>*{animation:rise .8s var(--ease) backwards}
@@ -216,7 +222,7 @@ details[open] p{animation:rise .5s var(--ease)}
 details p{padding:12px 24px 24px;color:var(--muted)}
 .final{text-align:center;padding:64px 24px;background:var(--surface);border:1px solid var(--line);border-radius:24px}
 .final p{margin-bottom:24px}
-footer{margin-top:96px;padding-bottom:48px;text-align:center;color:var(--muted);font-size:14px;line-height:20px}
+footer{position:relative;margin-top:96px;padding-bottom:48px;text-align:center;color:var(--muted);font-size:14px;line-height:20px}
 footer p{margin-top:8px}
 .js .reveal{opacity:0;transform:translateY(48px);transition:opacity .8s var(--ease),transform .8s var(--ease),border-color .4s var(--ease)}
 .js .reveal.in{opacity:1;transform:none}
@@ -272,4 +278,5 @@ html:not(.js) .flat{display:none}
 .js .reveal{opacity:1;transform:none}
 .js .w{opacity:1}
 .comet,.packet{display:none}
+.aura img{opacity:.14}
 }

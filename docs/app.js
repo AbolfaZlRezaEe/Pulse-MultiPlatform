@@ -98,6 +98,7 @@
   const railItems = $$(".rail li");
   const words = $$(".w");
   const wires = $$(".wire");
+  const auras = $$(".aura div");
   const COMET = 140;
 
   let points = [];
@@ -300,6 +301,7 @@
     frame = 0;
     const scroll = scrollY;
     if (!motion) {
+      auras.forEach(aura => { aura.style.transform = ""; });
       paint(total);
       return;
     }
@@ -308,6 +310,11 @@
     drawn += (target - drawn) * .18;
     if (Math.abs(target - drawn) < .5) drawn = target;
     paint(drawn);
+
+    /* the two glows slide against each other as the page moves */
+    const swing = Math.sin(scroll / 700);
+    auras[0].style.transform = `translate3d(${(swing * 8).toFixed(2)}%, ${(-swing * 40).toFixed(1)}px, 0)`;
+    auras[1].style.transform = `translate3d(${(-swing * 10).toFixed(2)}%, ${(Math.cos(scroll / 900) * 60).toFixed(1)}px, 0)`;
 
     const progress = clamp((scroll - storyTop) / storySpan);
     const stage = Math.min(3, Math.floor(progress * 4));
