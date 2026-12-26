@@ -7,6 +7,7 @@ import org.abolestan.pulsios.model.stream.StreamDirection
 import org.abolestan.pulsios.model.stream.StreamEventKind
 import org.abolestan.pulsios.model.stream.StreamProtocol
 
+/** Used by the integrations to record a WebSocket connection. */
 class WebSocketCapture(
     private val recorder: NetworkRecorder,
     private val id: String,

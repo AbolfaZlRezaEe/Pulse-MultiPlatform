@@ -3,6 +3,10 @@ package org.abolestan.pulsios.model.stream
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
+/**
+ * A stored stream event. A text payload is in [text]; a binary one that is not text is Base64 in [binary].
+ * [isTruncated] is `true` if the payload was cut.
+ */
 @Immutable
 @Serializable
 data class StreamEventRecord(

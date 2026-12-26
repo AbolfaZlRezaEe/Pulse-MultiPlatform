@@ -2,6 +2,7 @@ package org.abolestan.pulsios.capture
 
 import org.abolestan.pulsios.model.LogLevel
 
+/** A log message before it is stored, passed to `NetworkRecorder.log`. */
 class LogRecord(
     val level: LogLevel,
     val label: String,

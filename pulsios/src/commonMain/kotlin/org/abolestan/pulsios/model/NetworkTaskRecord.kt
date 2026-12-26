@@ -4,6 +4,16 @@ import org.abolestan.pulsios.model.stream.StreamSummary
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
+/**
+ * A stored request with its result. All values are already redacted.
+ *
+ * @property createdAt time in milliseconds since the epoch.
+ * @property originalRequest the request as the app made it.
+ * @property currentRequest the request as it was last sent, for example after a redirect.
+ * @property completedUnitCount bytes done while running.
+ * @property totalUnitCount bytes expected while running, or 0 if unknown.
+ * @property stream set for server sent events, WebSocket, Socket.IO and MQTT.
+ */
 @Immutable
 @Serializable
 data class NetworkTaskRecord(

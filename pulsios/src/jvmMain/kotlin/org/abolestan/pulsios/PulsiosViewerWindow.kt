@@ -18,6 +18,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Image
 
+/**
+ * The viewer in its own window, with a menu to open session files.
+ *
+ * @param viewer the server to show. Call [PulsiosViewer.close] when done.
+ * @param onCloseRequest called when the user closes the window.
+ * @param iconImages window icons. When empty, the Pulsios icon is used, except on macOS.
+ */
 @Composable
 fun PulsiosViewerWindow(
     viewer: PulsiosViewer,

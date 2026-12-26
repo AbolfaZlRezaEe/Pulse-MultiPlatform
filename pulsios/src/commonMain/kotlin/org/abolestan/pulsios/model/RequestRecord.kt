@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** URL, method and headers of a request. */
 @Serializable
 data class RequestRecord(
     val url: String,

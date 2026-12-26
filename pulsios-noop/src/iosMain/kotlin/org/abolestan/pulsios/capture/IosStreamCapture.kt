@@ -2,6 +2,7 @@ package org.abolestan.pulsios.capture
 
 import platform.Foundation.NSData
 
+/** A stream capture that does nothing. */
 class IosStreamCapture internal constructor() {
     fun open(
         statusCode: Int,

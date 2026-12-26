@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** Times of the phases of one round trip, in milliseconds since the epoch. `null` if unknown. */
 @Serializable
 data class TimingRecord(
     val fetchStart: Long? = null,

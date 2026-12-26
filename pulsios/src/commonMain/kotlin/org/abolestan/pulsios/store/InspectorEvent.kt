@@ -3,6 +3,7 @@ package org.abolestan.pulsios.store
 import org.abolestan.pulsios.model.LogMessageRecord
 import org.abolestan.pulsios.model.NetworkTaskRecord
 
+/** A change in the store. */
 sealed interface InspectorEvent {
     data class MessageStored(val message: LogMessageRecord) : InspectorEvent
 

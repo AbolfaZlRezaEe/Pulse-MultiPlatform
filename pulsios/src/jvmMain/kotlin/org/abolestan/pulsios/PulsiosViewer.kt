@@ -13,6 +13,29 @@ import org.abolestan.pulsios.viewer.ViewerFiles
 import org.abolestan.pulsios.viewer.ViewerServer
 import java.io.File
 
+/**
+ * The Pulsios Viewer server: it receives the logs of phones and other computers on the local network, so your desktop
+ * app can show them. Show it with [PulsiosViewerWindow] or [PulsiosViewerScreen].
+ *
+ * A device is paired once: both sides show a six digit code to compare and accept. The connection is encrypted.
+ * The default port is 47632; another one is used if it is busy. Allow it through the firewall on Windows and Linux.
+ *
+ * ```kotlin
+ * fun main() {
+ *     val viewer = PulsiosViewer()
+ *     application {
+ *         PulsiosViewerWindow(viewer, onCloseRequest = ::exitApplication)
+ *     }
+ *     viewer.close()
+ * }
+ * ```
+ *
+ * In `pulsios-noop` it does nothing.
+ *
+ * @param directory where paired devices and their logs are kept. The default is the "Pulsios Viewer" application data
+ * folder of the user.
+ * @param name the name devices see. The default is the computer name.
+ */
 class PulsiosViewer(
     directory: File? = null,
     name: String? = null,
@@ -28,11 +51,20 @@ class PulsiosViewer(
     private val _incomingFiles = MutableStateFlow(emptyList<File>())
     internal val incomingFiles = _incomingFiles.asStateFlow()
 
+    /**
+     * Starts listening and announces the viewer on the network. Calling it again does nothing. The viewer screen calls it.
+     * If no port can be opened, the screen shows the failure.
+     */
     fun start() {
         HostedViewer.id = server.viewerId
         server.start()
     }
 
+    /**
+     * Opens a `.pulse` session file, read only. The file is loaded when the viewer screen is shown.
+     *
+     * @param file a file of at most 512 MB.
+     */
     fun open(file: File) {
         _incomingFiles.value += file
     }
@@ -41,6 +73,9 @@ class PulsiosViewer(
         _incomingFiles.value -= file
     }
 
+    /**
+     * Stops the server and closes opened files. It can block for up to 2 seconds. A closed viewer cannot be used again.
+     */
     override fun close() {
         server.close()
         controller.files.closeAll()

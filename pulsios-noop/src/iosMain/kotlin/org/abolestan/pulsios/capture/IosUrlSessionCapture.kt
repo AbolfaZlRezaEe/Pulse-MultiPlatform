@@ -7,6 +7,7 @@ import platform.Foundation.NSURLSessionAuthChallengeDisposition
 import platform.Foundation.NSURLSessionConfiguration
 import platform.Foundation.NSURLSessionTask
 
+/** Does nothing: both `install` functions leave the configuration unchanged. */
 object IosUrlSessionCapture {
     fun install(configuration: NSURLSessionConfiguration) = Unit
 

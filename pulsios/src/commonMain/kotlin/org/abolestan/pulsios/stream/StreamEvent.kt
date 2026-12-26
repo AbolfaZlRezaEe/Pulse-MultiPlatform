@@ -4,6 +4,7 @@ import org.abolestan.pulsios.model.stream.StreamAttribute
 import org.abolestan.pulsios.model.stream.StreamDirection
 import org.abolestan.pulsios.model.stream.StreamEventKind
 
+/** A stream event before it is stored. */
 class StreamEvent(
     val kind: StreamEventKind,
     val direction: StreamDirection,

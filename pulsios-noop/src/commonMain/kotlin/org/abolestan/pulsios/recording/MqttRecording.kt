@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.recording
 
+/** A `MqttRecording` that does nothing. None of its functions records anything. */
 class MqttRecording internal constructor() {
     fun connecting(
         clientId: String,

@@ -8,6 +8,10 @@ import org.abolestan.pulsios.stream.WebSocketFrameType
 import org.abolestan.pulsios.stream.WebSocketMessage
 import platform.Foundation.NSData
 
+/**
+ * One event stream or WebSocket reported through [IosNetworkCapture]. The message functions are for WebSockets,
+ * [receive] and [finish] for server sent events. Frame payloads over 256 KB are cut.
+ */
 class IosStreamCapture(
     private val events: EventStreamCapture?,
     private val socket: WebSocketCapture?,
@@ -17,6 +21,12 @@ class IosStreamCapture(
         const val CLOSE_CODE_BITS = 8
     }
 
+    /**
+     * Records that the WebSocket opened.
+     *
+     * @param statusCode the handshake status, normally 101.
+     * @param headers the handshake response headers.
+     */
     fun open(
         statusCode: Int,
         headers: Map<String, String>,
@@ -24,10 +34,17 @@ class IosStreamCapture(
         socket?.open(ResponseRecord(statusCode, headers))
     }
 
+    /** Records the next bytes of an event stream. They may split events anywhere. */
     fun receive(data: NSData) {
         events?.receive { data.toByteArray() }
     }
 
+    /**
+     * Records a text frame.
+     *
+     * @param text the message.
+     * @param isSent `true` if your app sent it.
+     */
     fun message(
         text: String,
         isSent: Boolean,
@@ -41,6 +58,12 @@ class IosStreamCapture(
         )
     }
 
+    /**
+     * Records a binary frame.
+     *
+     * @param data the message.
+     * @param isSent `true` if your app sent it.
+     */
     fun message(
         data: NSData,
         isSent: Boolean,
@@ -54,10 +77,19 @@ class IosStreamCapture(
         )
     }
 
+    /** Records a ping your app sent. */
     fun ping() = record { message(WebSocketFrameType.PING, true) }
 
+    /** Records a pong that was received. */
     fun pong() = record { message(WebSocketFrameType.PONG, false) }
 
+    /**
+     * Records a close frame. Call `IosNetworkCapture.complete` afterwards.
+     *
+     * @param code the close code.
+     * @param reason the close reason bytes.
+     * @param isSent `true` if your app closed.
+     */
     fun close(
         code: Int,
         reason: NSData?,
@@ -71,6 +103,7 @@ class IosStreamCapture(
         )
     }
 
+    /** Ends an event stream. Call `IosNetworkCapture.complete` afterwards. */
     fun finish() {
         events?.finish()
     }

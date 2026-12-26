@@ -12,6 +12,7 @@ import org.abolestan.pulsios.model.SessionRecord
 import org.abolestan.pulsios.model.stream.StreamEventRecord
 import org.abolestan.pulsios.platform.InspectorPlatform
 
+/** Turns console entries into an export file and shares it. */
 class Exporter(
     private val platform: InspectorPlatform,
     private val dispatcher: CoroutineDispatcher,

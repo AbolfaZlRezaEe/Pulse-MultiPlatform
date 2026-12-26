@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** One network round trip with its connection details. */
 @Serializable
 data class TransactionRecord(
     val request: RequestRecord,

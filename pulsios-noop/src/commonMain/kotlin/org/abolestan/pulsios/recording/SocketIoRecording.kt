@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.recording
 
+/** A `SocketIoRecording` that does nothing. None of its functions records anything. */
 class SocketIoRecording internal constructor() {
     private companion object {
         const val DEFAULT_NAMESPACE = "/"

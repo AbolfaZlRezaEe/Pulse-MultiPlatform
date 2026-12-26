@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** Why a response could not be decoded. */
 @Serializable
 enum class DecodingErrorKind(
     val label: String,

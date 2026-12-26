@@ -39,6 +39,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.uuid.Uuid
 
+/**
+ * Stores sessions, requests and log messages in files. Apps normally use `Pulsios.store`.
+ *
+ * Changes are queued and run one by one on the store's [CoroutineDispatcher], so the functions that change data return
+ * before the change is done. Observe [snapshot] or [events], or wait with [awaitIdle].
+ */
 class InspectorStore(
     private val fileSystem: FileSystem,
     private val rootDirectory: Path,
@@ -70,14 +76,19 @@ class InspectorStore(
     private val journals = mutableMapOf<String, BufferedSink>()
     private val streams = mutableMapOf<String, StreamJournal>()
     private val _snapshot = MutableStateFlow(InspectorSnapshot(currentSessionId = session.id))
+    /** The loaded records, updated at most every 250 ms. */
     val snapshot: StateFlow<InspectorSnapshot> = _snapshot.asStateFlow()
     private val _events = MutableSharedFlow<InspectorEvent>(
         extraBufferCapacity = EVENT_BUFFER,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
+    /** New and finished records as they happen. Slow collectors lose the oldest events. */
     val events: SharedFlow<InspectorEvent> = _events.asSharedFlow()
+    /** The id of the session of this run. */
     val currentSessionId: String = session.id
+    /** The file system of [settingsDirectory]. */
     val settingsFileSystem: FileSystem = fileSystem
+    /** The root directory of the store. */
     val settingsDirectory: Path = rootDirectory
     private val mirroredEventIndexes = HashMap<String, Long>()
     internal var resumesCurrentSession = false
@@ -103,6 +114,7 @@ class InspectorStore(
         }
     }
 
+    /** Loads earlier sessions into [snapshot]. The inspector calls it when it opens. */
     fun loadHistory() = post {
         if (isHistoryLoaded) return@post
         isHistoryLoaded = true
@@ -110,14 +122,17 @@ class InspectorStore(
         loadSessions()
     }
 
+    /** Runs [operation] on the store queue. */
     fun execute(operation: () -> Unit) = post(operation)
 
+    /** Adds a request. */
     fun addTask(create: () -> NetworkTaskRecord) = post {
         val task = create()
         putTask(task)
         _events.tryEmit(InspectorEvent.TaskCreated(task))
     }
 
+    /** Changes the request with [id], if it exists. */
     fun updateTask(
         id: String,
         transform: (NetworkTaskRecord) -> NetworkTaskRecord,
@@ -125,6 +140,7 @@ class InspectorStore(
         tasks[id]?.let { updateTaskNow(transform(it)) }
     }
 
+    /** Sets the progress of the request with [id]. */
     fun updateProgress(
         id: String,
         completed: Long,
@@ -138,9 +154,11 @@ class InspectorStore(
         }
     }
 
+    /** The newest request of this session matching [predicate]. Call it only inside [execute]. */
     fun latestTask(predicate: (NetworkTaskRecord) -> Boolean): NetworkTaskRecord? =
         tasks.values.lastOrNull { it.sessionId == currentSessionId && predicate(it) }
 
+    /** Appends events to the stream of the request with [id]. */
     fun addStreamEvents(
         id: String,
         create: (firstIndex: Long) -> List<StreamEventRecord>,
@@ -169,6 +187,7 @@ class InspectorStore(
         isDirty = true
     }
 
+    /** The events of a stream request. */
     suspend fun streamEvents(task: NetworkTaskRecord): List<StreamEventRecord> {
         if (task.stream == null) return emptyList()
         val open = CompletableDeferred<List<StreamEventRecord>?>()
@@ -176,6 +195,7 @@ class InspectorStore(
         return open.await() ?: storedStreamEvents(task)
     }
 
+    /** Reads the saved events of a stream request. Blocks on file access. */
     fun storedStreamEvents(task: NetworkTaskRecord): List<StreamEventRecord> {
         if (task.stream == null) return emptyList()
         val events = mutableListOf<StreamEventRecord>()
@@ -218,18 +238,21 @@ class InspectorStore(
         streams.remove(id)?.let { runCatching(it.sink::close) }
     }
 
+    /** Saves [task] at once. Call it only inside [execute]. */
     fun updateTaskNow(task: NetworkTaskRecord) {
         if (task.state != TaskState.PENDING) closeStream(task.id)
         putTask(task)
         if (task.state != TaskState.PENDING) _events.tryEmit(InspectorEvent.TaskCompleted(task))
     }
 
+    /** Adds a log message. */
     fun addMessage(create: () -> LogMessageRecord) = post {
         val message = create()
         putMessage(message)
         _events.tryEmit(InspectorEvent.MessageStored(message))
     }
 
+    /** Writes a body file. Blocks, so call it inside [execute]. */
     fun writeBody(
         sessionId: String,
         fileName: String,
@@ -248,6 +271,7 @@ class InspectorStore(
         sweepThreshold = maxOf(configuration.sizeLimit, storedBytes + configuration.sizeLimit / SWEEP_STEPS)
     }
 
+    /** Reads a body file, or returns `null`. Blocks on file access. */
     fun readBody(
         sessionId: String,
         fileName: String?,
@@ -257,6 +281,7 @@ class InspectorStore(
         return runCatching { fileSystem.read(file) { readByteArray() } }.getOrNull()
     }
 
+    /** Pins or unpins a request or message. */
     fun setPinned(
         id: String,
         isPinned: Boolean,
@@ -265,6 +290,7 @@ class InspectorStore(
         messages[id]?.let { putMessage(it.copy(isPinned = isPinned)) }
     }
 
+    /** Saves a session read from a file under a new id, and returns that id. Blocks on file access. */
     fun importSession(
         session: SessionRecord,
         tasks: List<NetworkTaskRecord>,
@@ -302,14 +328,17 @@ class InspectorStore(
         return id
     }
 
+    /** Deletes the stored records. */
     fun removeAll() = post {
         sessions.keys.toList().forEach(::removeSessionContents)
     }
 
+    /** Deletes the sessions with these ids. */
     fun removeSessions(ids: Set<String>) = post {
         ids.forEach(::removeSessionContents)
     }
 
+    /** Counts and sizes of the store. Blocks on file access. */
     fun info(): StoreInfo {
         val current = _snapshot.value
         val bodies = current.tasks.sumOf { (it.requestBody?.size ?: 0) + (it.responseBody?.size ?: 0) }
@@ -323,6 +352,7 @@ class InspectorStore(
         )
     }
 
+    /** Waits until the queued changes are written and published. */
     suspend fun awaitIdle() {
         val done = CompletableDeferred<Unit>()
         post {
@@ -387,11 +417,13 @@ class InspectorStore(
         return scope.coroutineContext.job
     }
 
+    /** Closes the open files and releases the lock of the current session. */
     fun close() = post {
         closeJournals()
         sessionLock.release(sessionDirectory(currentSessionId) / StoreFiles.LOCK_FILE)
     }
 
+    /** A new unique id. */
     fun newId(): String = Uuid.random().toString()
 
     @OptIn(ExperimentalCoroutinesApi::class)

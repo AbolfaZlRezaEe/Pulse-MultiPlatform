@@ -19,6 +19,7 @@ import org.abolestan.pulsios.store.InspectorEvent
 import org.abolestan.pulsios.store.InspectorStore
 import kotlin.time.Duration.Companion.seconds
 
+/** Sends records to Pulse Pro on the local network. Use `Pulsios.remoteLogger`. */
 class RemoteLogger(
     private val store: InspectorStore,
     private val session: SessionRecord,
@@ -35,6 +36,7 @@ class RemoteLogger(
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val _state = MutableStateFlow(RemoteState())
+    /** Enabled state, found servers and connection. */
     val state: StateFlow<RemoteState> = _state.asStateFlow()
 
     private var settings = RemoteSettings()
@@ -46,6 +48,7 @@ class RemoteLogger(
     private var timeoutJob: Job? = null
     private var connection: RemoteConnection? = null
 
+    /** Loads the saved settings and reconnects if remote logging was on. `Pulsios` calls it. */
     fun start() = launch {
         if (isStarted) return@launch
         isStarted = true
@@ -55,12 +58,19 @@ class RemoteLogger(
         buffer = null
     }
 
+    /** Turns remote logging on or off. The choice is saved. */
     fun setEnabled(isEnabled: Boolean) = launch {
         if (settings.isEnabled == isEnabled) return@launch
         save(settings.copy(isEnabled = isEnabled))
         if (isEnabled) enable() else disable()
     }
 
+    /**
+     * Connects to a server found on the network.
+     *
+     * @param server a server from `state.value.servers`.
+     * @param passcode the passcode of a protected server.
+     */
     fun connect(
         server: RemoteServer,
         passcode: String? = null,
@@ -76,15 +86,19 @@ class RemoteLogger(
         }
     }
 
+    /** Removes a saved server and its passcode, and disconnects. */
     fun forget(name: String) = launch {
         save(settings.copy(knownServers = settings.knownServers - name, keys = settings.keys - name))
         disconnect()
     }
 
+    /** Clears the failure in [state]. */
     fun failureShown() = _state.update { it.copy(failure = null) }
 
+    /** Opens a request in Pulse Pro, if connected. */
     fun open(task: NetworkTaskRecord) = launch { connection?.open(task) }
 
+    /** Opens a log message in Pulse Pro, if connected. */
     fun open(message: LogMessageRecord) = launch { connection?.open(message) }
 
     private fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)

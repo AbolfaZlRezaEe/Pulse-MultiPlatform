@@ -67,6 +67,7 @@ import org.abolestan.pulsios.ui.theme.InspectorTheme
 import org.abolestan.pulsios.ui.theme.LocalInspectorColors
 import org.jetbrains.compose.resources.stringResource
 
+/** The inspector UI for a given controller. Use `PulsiosScreen` in apps. */
 @Composable
 fun PulsiosContent(
     controller: InspectorController,

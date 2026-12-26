@@ -14,7 +14,32 @@ import org.abolestan.pulsios.stream.EventStreamCapture
 import org.abolestan.pulsios.stream.WebSocketCapture
 import platform.Foundation.NSData
 
+/**
+ * Reports traffic by hand, for clients that are not captured automatically. Do not report a request that
+ * `IosUrlSessionCapture` or the Ktor plugin already records.
+ *
+ * ```swift
+ * let id = IosNetworkCapture.shared.start(
+ *     url: "https://example.com/users",
+ *     method: "GET",
+ *     headers: [:],
+ *     taskType: "DATA"
+ * )
+ * // finish with IosNetworkCapture.shared.complete(id: id, ...)
+ * ```
+ *
+ * In `pulsios-noop` it does nothing.
+ */
 object IosNetworkCapture {
+    /**
+     * Records the start of a request and starts Pulsios.
+     *
+     * @param url the full URL.
+     * @param method the HTTP method.
+     * @param headers the request headers.
+     * @param taskType `DATA`, `DOWNLOAD`, `UPLOAD`, `STREAM` or `WEB_SOCKET`. Anything else counts as `DATA`.
+     * @return the id of the request, or an empty string in `pulsios-noop`.
+     */
     fun start(
         url: String,
         method: String,
@@ -28,6 +53,15 @@ object IosNetworkCapture {
         )
     }
 
+    /**
+     * Starts recording a server sent events response. Give the data to [IosStreamCapture.receive], then call
+     * [IosStreamCapture.finish] and [complete].
+     *
+     * @param id the id from [start].
+     * @param statusCode the response status.
+     * @param headers the response headers.
+     * @return `null` if the content type is not `text/event-stream`, and always in `pulsios-noop`.
+     */
     fun eventStream(
         id: String,
         statusCode: Int,
@@ -47,6 +81,13 @@ object IosNetworkCapture {
         )
     }
 
+    /**
+     * Starts recording a WebSocket. Call [IosStreamCapture.open] first: frames reported before it are ignored.
+     * Call [complete] when the connection ends.
+     *
+     * @param id the id from [start].
+     * @param url the WebSocket URL. A Socket.IO URL is decoded as Socket.IO.
+     */
     fun webSocket(
         id: String,
         url: String,
@@ -63,12 +104,45 @@ object IosNetworkCapture {
         )
     }
 
+    /**
+     * Updates the progress of a request.
+     *
+     * @param id the id from [start].
+     * @param completed bytes done.
+     * @param total bytes expected.
+     */
     fun progress(
         id: String,
         completed: Long,
         total: Long,
     ) = Pulsios.recorder.progress(id, completed, total)
 
+    /**
+     * Records the result of a request. It fails if [errorDomain] is set or [statusCode] is 400 or higher.
+     * Times are in milliseconds since 1970.
+     *
+     * @param id the id from [start].
+     * @param statusCode the response status, or 0 if there was no response.
+     * @param responseHeaders the response headers.
+     * @param currentUrl the URL last requested, after redirects.
+     * @param currentMethod the method last used.
+     * @param currentHeaders the headers last sent.
+     * @param requestBody the request body, if you have it. Bodies over 8 MB are not stored.
+     * @param requestBodySize the request body size in bytes.
+     * @param responseBody the response body, if you have it.
+     * @param responseBodySize the response body size in bytes.
+     * @param errorDomain the error domain, or `null` on success.
+     * @param errorCode the error code.
+     * @param errorDescription the error text.
+     * @param taskStart when the request started. Used only if [transactions] is not empty.
+     * @param taskEnd when it ended. Used only if [transactions] is not empty.
+     * @param redirectCount number of redirects.
+     * @param transactions one map for each round trip, or an empty list. Keys: `url`, `method`, `requestHeaders`,
+     * `statusCode`, `responseHeaders`, `fetchType` (a `FetchType` name), the time fields of `TimingRecord`, the size fields
+     * of `TransferSizeRecord`, `networkProtocol`, `remoteAddress`, `remotePort`, `localAddress`, `localPort`,
+     * `tlsCipherSuite`, `tlsVersion`, `isCellular`, `isExpensive`, `isConstrained`, `isProxyConnection`,
+     * `isReusedConnection`, `isMultipath`.
+     */
     fun complete(
         id: String,
         statusCode: Int,

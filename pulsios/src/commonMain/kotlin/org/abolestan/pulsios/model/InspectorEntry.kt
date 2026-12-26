@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import androidx.compose.runtime.Immutable
 
+/** One row of the console: a request or a log message. */
 @Immutable
 sealed interface InspectorEntry {
     val id: String

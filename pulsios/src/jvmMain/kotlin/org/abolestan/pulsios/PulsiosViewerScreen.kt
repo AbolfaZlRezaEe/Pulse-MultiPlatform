@@ -14,6 +14,12 @@ import org.abolestan.pulsios.ui.state.LocalInspectorScope
 import org.abolestan.pulsios.ui.theme.InspectorTheme
 import org.abolestan.pulsios.viewer.ViewerContent
 
+/**
+ * The viewer content without a window. It starts [viewer] when first shown; you still call [PulsiosViewer.close].
+ *
+ * @param viewer the server to show.
+ * @param modifier applied to the root.
+ */
 @Composable
 fun PulsiosViewerScreen(
     viewer: PulsiosViewer,

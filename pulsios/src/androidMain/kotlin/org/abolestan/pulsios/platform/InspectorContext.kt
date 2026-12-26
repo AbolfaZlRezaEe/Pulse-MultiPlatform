@@ -3,6 +3,7 @@ package org.abolestan.pulsios.platform
 import android.annotation.SuppressLint
 import android.content.Context
 
+/** Holds the application `Context`. Set by `PulsiosInitProvider`; apps do not need it. */
 @SuppressLint("StaticFieldLeak")
 object InspectorContext {
     lateinit var application: Context

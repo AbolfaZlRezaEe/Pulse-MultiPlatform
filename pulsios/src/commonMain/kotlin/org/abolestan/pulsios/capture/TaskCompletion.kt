@@ -5,6 +5,7 @@ import org.abolestan.pulsios.model.MetricsRecord
 import org.abolestan.pulsios.model.RequestRecord
 import org.abolestan.pulsios.model.ResponseRecord
 
+/** The result of a request, passed to `NetworkRecorder.complete`. */
 class TaskCompletion(
     val response: ResponseRecord? = null,
     val error: ErrorRecord? = null,

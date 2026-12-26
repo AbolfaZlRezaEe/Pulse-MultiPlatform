@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** Bytes sent and received. */
 @Serializable
 data class TransferSizeRecord(
     val requestHeaderBytesSent: Long = 0,

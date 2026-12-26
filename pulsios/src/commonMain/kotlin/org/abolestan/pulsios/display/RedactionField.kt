@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.display
 
+/** What kind of value `InspectorDelegate.redact` gets. */
 sealed interface RedactionField {
     data object Url : RedactionField
 

@@ -2,6 +2,7 @@ package org.abolestan.pulsios.stream
 
 import org.abolestan.pulsios.model.stream.StreamDirection
 
+/** A WebSocket frame before it is stored. */
 class WebSocketMessage(
     val type: WebSocketFrameType,
     val direction: StreamDirection,

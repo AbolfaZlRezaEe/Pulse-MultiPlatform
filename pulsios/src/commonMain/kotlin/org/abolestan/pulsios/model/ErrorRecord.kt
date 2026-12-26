@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** Why a request failed. [decodingError] is set for decoding failures. */
 @Serializable
 data class ErrorRecord(
     val domain: String,

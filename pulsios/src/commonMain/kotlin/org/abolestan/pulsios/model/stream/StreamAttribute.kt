@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model.stream
 
 import kotlinx.serialization.Serializable
 
+/** Extra values of a stream event. */
 @Serializable
 enum class StreamAttribute(val title: String) {
     ID("ID"),

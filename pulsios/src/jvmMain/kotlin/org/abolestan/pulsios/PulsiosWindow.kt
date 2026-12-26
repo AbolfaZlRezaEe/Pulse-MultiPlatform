@@ -17,6 +17,20 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Image
 
+/**
+ * The inspector in its own desktop window.
+ *
+ * ```kotlin
+ * application {
+ *     var isPulsiosVisible by remember { mutableStateOf(true) }
+ *     PulsiosWindow(isVisible = isPulsiosVisible, onCloseRequest = { isPulsiosVisible = false })
+ * }
+ * ```
+ *
+ * @param isVisible nothing is shown while `false`.
+ * @param onCloseRequest called when the user closes the window. Set [isVisible] to `false` here.
+ * @param iconImages window icons. When empty, the Pulsios icon is used, except on macOS.
+ */
 @Composable
 fun PulsiosWindow(
     isVisible: Boolean,

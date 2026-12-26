@@ -2,6 +2,7 @@ package org.abolestan.pulsios.remote
 
 import androidx.compose.runtime.Immutable
 
+/** The state of remote logging. */
 @Immutable
 data class RemoteState(
     val isEnabled: Boolean = false,

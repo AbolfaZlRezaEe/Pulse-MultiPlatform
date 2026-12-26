@@ -2,6 +2,7 @@ package org.abolestan.pulsios.ui.component
 
 import org.abolestan.pulsios.ui.theme.InspectorIcon
 
+/** A menu item: an action, a submenu, a header or a divider. Used by `InspectorDelegate.menuEntries`. */
 sealed interface MenuEntry {
     data class Action(
         val title: String,

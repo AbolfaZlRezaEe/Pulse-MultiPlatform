@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 
+/** An icon made of SVG path data on a 24 by 24 canvas. */
 @Immutable
 class InspectorIcon(
     private val data: String,

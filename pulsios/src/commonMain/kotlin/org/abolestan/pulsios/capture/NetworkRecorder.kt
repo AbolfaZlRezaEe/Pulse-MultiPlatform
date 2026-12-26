@@ -20,10 +20,17 @@ import org.abolestan.pulsios.stream.StreamEvent
 import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 
+/**
+ * Writes network requests and logs into an [InspectorStore], redacting them first. The client integrations use it; use it
+ * directly only for a client they do not cover. Every function returns at once and the work runs on the store's thread.
+ *
+ * Unlike `Pulsios`, it does not start Pulsios: get it from `Pulsios.recorder` after `Pulsios.start()`.
+ */
 class NetworkRecorder internal constructor(
     private val store: InspectorStore,
     private val redactor: Redactor,
 ) {
+    /** Creates a recorder for [store] with the built-in redaction rules only. */
     constructor(store: InspectorStore) : this(store, Redactor())
 
     private companion object {
@@ -38,9 +45,18 @@ class NetworkRecorder internal constructor(
     private val bodyDecoder = BodyDecoder(store.configuration.bodySizeLimit)
     private val pendingDecodingErrors = mutableMapOf<String, DecodingErrorRecord>()
 
+    /** The largest body in bytes that is stored. */
     val bodySizeLimit: Long = store.configuration.bodySizeLimit
+    /** The largest stream event payload in bytes. Longer payloads are cut. */
     val streamPayloadLimit: Long = store.configuration.streamPayloadLimit
 
+    /**
+     * Records the start of a request.
+     *
+     * @param request the request as it is sent.
+     * @param taskType the kind of task.
+     * @return the id to pass to the other functions.
+     */
     fun start(
         request: RequestRecord,
         taskType: TaskType = TaskType.DATA,
@@ -59,12 +75,26 @@ class NetworkRecorder internal constructor(
         return id
     }
 
+    /**
+     * Updates the progress of a running request.
+     *
+     * @param id the id from [start].
+     * @param completed bytes done.
+     * @param total bytes expected.
+     */
     fun progress(
         id: String,
         completed: Long,
         total: Long,
     ) = store.updateProgress(id, completed, total)
 
+    /**
+     * Turns a request into a stream, so that events can be added to it.
+     *
+     * @param id the id from [start].
+     * @param protocol the stream protocol.
+     * @param response the response that opened the stream, if known.
+     */
     fun openStream(
         id: String,
         protocol: StreamProtocol,
@@ -76,6 +106,12 @@ class NetworkRecorder internal constructor(
         )
     }
 
+    /**
+     * Adds events to a stream opened with [openStream]; they are ignored otherwise.
+     *
+     * @param id the id from [start].
+     * @param events builds the events, on the store's thread.
+     */
     fun streamEvents(
         id: String,
         events: () -> List<StreamEvent>,
@@ -92,11 +128,23 @@ class NetworkRecorder internal constructor(
         }
     }
 
+    /**
+     * Records the end of a request. It fails if [completion] has an error or a status code of 400 or higher.
+     *
+     * @param id the id from [start].
+     * @param completion the result.
+     */
     fun complete(
         id: String,
         completion: TaskCompletion,
     ) = complete(id) { completion }
 
+    /**
+     * Same as the other `complete`, but builds the result on the store's thread.
+     *
+     * @param id the id from [start].
+     * @param completion builds the result.
+     */
     fun complete(
         id: String,
         completion: () -> TaskCompletion,
@@ -105,6 +153,11 @@ class NetworkRecorder internal constructor(
         store.updateTask(id) { task -> completed(task, completion(), finishedAt) }
     }
 
+    /**
+     * Records a log message.
+     *
+     * @param record the message.
+     */
     fun log(record: LogRecord) {
         val id = store.newId()
         val createdAt = now()
@@ -127,6 +180,13 @@ class NetworkRecorder internal constructor(
         }
     }
 
+    /**
+     * Attaches a decoding error to the newest matching request. See `Pulsios.reportDecodingFailure`.
+     *
+     * @param method the HTTP method.
+     * @param url the full URL.
+     * @param cause the decoding exception.
+     */
     fun decodingFailed(
         method: String,
         url: String,

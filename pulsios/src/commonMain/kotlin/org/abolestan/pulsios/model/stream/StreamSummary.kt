@@ -3,6 +3,10 @@ package org.abolestan.pulsios.model.stream
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
+/**
+ * Counters of a stream. [droppedCount] events were removed to respect the limits, and [isRemoved] is `true` when the
+ * events were deleted to free space.
+ */
 @Immutable
 @Serializable
 data class StreamSummary(

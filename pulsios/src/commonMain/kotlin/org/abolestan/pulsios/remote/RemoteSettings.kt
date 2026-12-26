@@ -2,6 +2,7 @@ package org.abolestan.pulsios.remote
 
 import kotlinx.serialization.Serializable
 
+/** Saved remote logging settings. */
 @Serializable
 data class RemoteSettings(
     val isEnabled: Boolean = false,

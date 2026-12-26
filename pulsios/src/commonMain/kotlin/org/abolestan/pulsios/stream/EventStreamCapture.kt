@@ -4,6 +4,7 @@ import org.abolestan.pulsios.capture.NetworkRecorder
 import org.abolestan.pulsios.model.ResponseRecord
 import org.abolestan.pulsios.model.stream.StreamProtocol
 
+/** Used by the integrations to record a server sent events response. */
 class EventStreamCapture(
     private val recorder: NetworkRecorder,
     private val id: String,

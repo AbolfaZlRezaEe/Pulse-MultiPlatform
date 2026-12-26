@@ -70,6 +70,8 @@ kotlin {
 }
 ```
 
+The public API has KDoc, and every published target ships a sources jar, so your IDE shows the docs in quick documentation.
+
 `PulsiosWindow`, `pulsiosViewController`, `PulsiosScreen`, `addPulsios`, `PulsiosKtor`, `IosUrlSessionCapture`, `Pulsios.log`, `Pulsios.isStarted` and the recording APIs exist in both. `Pulsios.store`, `Pulsios.recorder`, `Pulsios.remoteLogger`, `Pulsios.platform` and `Pulsios.delegate` exist only in `pulsios`.
 
 ## Usage

@@ -2,7 +2,9 @@ package org.abolestan.pulsios.capture
 
 import platform.Foundation.NSData
 
+/** Does nothing: nothing is recorded. */
 object IosNetworkCapture {
+    /** Returns an empty id. */
     fun start(
         url: String,
         method: String,
@@ -10,12 +12,14 @@ object IosNetworkCapture {
         taskType: String,
     ): String = ""
 
+    /** Returns `null`. */
     fun eventStream(
         id: String,
         statusCode: Int,
         headers: Map<String, String>,
     ): IosStreamCapture? = null
 
+    /** Returns a capture that does nothing. */
     fun webSocket(
         id: String,
         url: String,

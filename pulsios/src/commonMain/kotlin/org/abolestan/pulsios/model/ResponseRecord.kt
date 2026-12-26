@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** Status code and headers of a response. */
 @Serializable
 data class ResponseRecord(
     val statusCode: Int,

@@ -2,6 +2,7 @@ package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
 
+/** A decoding error reported with `Pulsios.reportDecodingFailure`. */
 @Serializable
 data class DecodingErrorRecord(
     val kind: DecodingErrorKind,

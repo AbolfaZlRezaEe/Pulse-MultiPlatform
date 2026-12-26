@@ -35,6 +35,7 @@ import org.abolestan.pulsios.store.InspectorSnapshot
 import org.abolestan.pulsios.store.InspectorStore
 import kotlin.time.Clock
 
+/** State holder of the inspector UI. */
 class InspectorController(
     val store: InspectorStore,
     val platform: InspectorPlatform,

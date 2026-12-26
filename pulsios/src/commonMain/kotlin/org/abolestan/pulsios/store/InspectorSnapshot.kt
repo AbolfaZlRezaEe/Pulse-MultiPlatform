@@ -5,6 +5,7 @@ import org.abolestan.pulsios.model.LogMessageRecord
 import org.abolestan.pulsios.model.NetworkTaskRecord
 import org.abolestan.pulsios.model.SessionRecord
 
+/** The records loaded by the store at one moment. */
 @Immutable
 data class InspectorSnapshot(
     val currentSessionId: String = "",

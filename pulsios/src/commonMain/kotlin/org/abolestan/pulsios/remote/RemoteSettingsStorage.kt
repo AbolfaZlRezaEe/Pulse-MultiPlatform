@@ -5,6 +5,7 @@ import okio.FileSystem
 import okio.Path
 import kotlin.uuid.Uuid
 
+/** Reads and writes [RemoteSettings] in a directory. */
 class RemoteSettingsStorage(
     private val fileSystem: FileSystem,
     private val directory: Path,

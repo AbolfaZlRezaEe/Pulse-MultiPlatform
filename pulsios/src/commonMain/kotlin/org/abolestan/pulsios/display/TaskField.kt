@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.display
 
+/** A value of a request that a row can show. */
 sealed interface TaskField {
     data object Method : TaskField
 
