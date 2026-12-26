@@ -72,7 +72,9 @@ kotlin {
 
 The public API has KDoc, and every published target ships a sources jar, so your IDE shows the docs in quick documentation.
 
-`PulsiosWindow`, `pulsiosViewController`, `PulsiosScreen`, `addPulsios`, `PulsiosKtor`, `IosUrlSessionCapture`, `Pulsios.log`, `Pulsios.isStarted` and the recording APIs exist in both. `Pulsios.store`, `Pulsios.recorder`, `Pulsios.remoteLogger`, `Pulsios.platform` and `Pulsios.delegate` exist only in `pulsios`.
+`PulsiosWindow`, `pulsiosViewController`, `PulsiosScreen`, `addPulsios`, `PulsiosKtor`, `IosUrlSessionCapture`, `Pulsios.log`, `Pulsios.isStarted` and the recording APIs exist in both. `Pulsios.delegate` exists only in `pulsios`.
+
+Whatever is marked `@InternalPulsiosApi`, such as `Pulsios.store` and `Pulsios.recorder`, is public only for the other Pulsios modules. It can change in any release, so do not use it.
 
 ## Usage
 
@@ -94,6 +96,8 @@ Pulsios.reportDecodingFailure(method = "GET", url = url, cause = error)
 
 Pulsios.ignoredCallSitePackages = setOf("com.example.logger")
 ```
+
+With a `throwable`, the entry holds the message followed by the stack trace.
 
 `ignoredCallSitePackages` skips your logging wrapper when Pulsios works out where a message came from. Pass the wrapper's `Throwable()` as `callSite`.
 
@@ -273,6 +277,8 @@ val client = OkHttpClient.Builder()
 ```
 
 This records timing, connection details and WebSocket frames.
+
+Your own `eventListener` or `eventListenerFactory` keeps getting every event if you set it before `addPulsios()`. One set after it replaces the listener of Pulsios, which cannot be intercepted, so timing and connection details are lost.
 
 ### Ktor
 
