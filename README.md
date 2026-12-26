@@ -202,7 +202,7 @@ PulsiosViewerWindow(viewer, onCloseRequest = ::exitApplication)
 2. The inspector shows "Pulsios Viewer found" (on Android also as a notification). Tap it, or open Settings, and tap Pair.
 3. Both screens show the same six digit code. Compare them and accept on both.
 
-Nothing is sent before that. A paired app reconnects by itself after either side restarts and sends what the viewer missed from the current session. Unpair from either side.
+No logs are sent before that. After you tap Pair the viewer gets only the names and versions of your app and device, so it can show who asks. A paired app reconnects by itself after either side restarts and sends what the viewer missed from the current session. Unpair from either side.
 
 ### When the app does not find the computer
 
@@ -232,7 +232,7 @@ Nothing is sent before that. A paired app reconnects by itself after either side
 
 The pairing is an ECDH P-256 key exchange. The device commits to its key and nonce before it sees the viewer's, so a machine in the middle cannot search for a matching code. Later connections prove the stored key and derive fresh session keys, and every frame is encrypted with AES-256-GCM with a counter nonce. The crypto comes from [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin).
 
-Redaction happens before anything is stored, so redacted values never reach the viewer. Keys are kept with Android Keystore, the iOS Keychain and Windows DPAPI. On macOS and Linux they are in a file only your user can read.
+Redaction happens before anything is stored, so redacted values never reach the viewer. Keys are kept with Android Keystore, the iOS Keychain (a file in the app's own folder when the Keychain is not available) and Windows DPAPI. On macOS and Linux they are in a file only your user can read.
 
 ### Session files
 
