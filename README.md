@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 }
 ```
 
-Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`, `pulse-sample`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
+Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
 
 ```
 com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.0.0
@@ -259,14 +259,6 @@ let id = IosNetworkCapture.shared.start(
 ```
 
 Finish it with `IosNetworkCapture.shared.complete(id:...)`. Use `eventStream(id:statusCode:headers:)` and `webSocket(id:url:)` for streams. Do not also report a request that is captured automatically.
-
-## Sample
-
-```
-./gradlew :pulse-sample:run
-```
-
-`pulse-demo-android` is a demo app for Android (`./gradlew :pulse-demo-android:assembleDebug`). `pulse-demo-ios/PulseDemo.xcodeproj` is a demo app for the iOS simulator. Neither is published.
 
 ## License
 

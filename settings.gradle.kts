@@ -23,9 +23,3 @@ include(":pulse")
 include(":pulse-noop")
 include(":pulse-ktor")
 include(":pulse-ktor-noop")
-include(":pulse-sample")
-
-if (providers.environmentVariable("JITPACK").orNull != "true") {
-    include(":pulse-demo-android")
-    include(":pulse-demo-ios")
-}
