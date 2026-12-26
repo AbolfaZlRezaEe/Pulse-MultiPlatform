@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AutoStartTest {
     private companion object {
@@ -13,6 +14,7 @@ class AutoStartTest {
 
     private fun probe(entry: String): String {
         val directory = Files.createTempDirectory("pulsios_probe").toFile()
+        val output = File(directory, "output.txt")
         val process = ProcessBuilder(
             File(System.getProperty("java.home"), "bin/java").path,
             "-Djava.awt.headless=true",
@@ -21,12 +23,14 @@ class AutoStartTest {
             AutoStartProbe::class.java.name,
             entry,
             directory.path,
-        ).redirectError(ProcessBuilder.Redirect.INHERIT).start()
-        val output = process.inputStream.bufferedReader().readText().trim()
-        process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        ).redirectOutput(output).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        val isExited = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        if (!isExited) process.destroyForcibly().waitFor()
+        val text = output.readText().trim()
         directory.deleteRecursively()
+        assertTrue(isExited, "$entry kept the process running")
         assertEquals(0, process.exitValue())
-        return output.lines().last()
+        return text.lines().last()
     }
 
     @Test
@@ -49,5 +53,10 @@ class AutoStartTest {
     @Test
     fun `changing settings outcome should not start the inspector`() {
         assertEquals("false false", probe(AutoStartProbe.SETTINGS))
+    }
+
+    @Test
+    fun `returning from main while looking for a viewer outcome should end the process`() {
+        assertEquals("false true", probe(AutoStartProbe.DISCOVERY))
     }
 }

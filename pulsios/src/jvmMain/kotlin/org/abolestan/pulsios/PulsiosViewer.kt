@@ -75,6 +75,7 @@ class PulsiosViewer(
 
     /**
      * Stops the server and closes opened files. It can block for up to 2 seconds. A closed viewer cannot be used again.
+     * A started viewer keeps the JVM running until it is closed.
      */
     override fun close() {
         server.close()

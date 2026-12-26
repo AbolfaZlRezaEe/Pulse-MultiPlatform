@@ -15,7 +15,9 @@ object AutoStartProbe {
     const val MQTT = "mqtt"
     const val CONCURRENT = "concurrent"
     const val SETTINGS = "settings"
+    const val DISCOVERY = "discovery"
     private const val THREADS = 16
+    private const val DISCOVERY_MILLIS = 3_000L
     private const val URL = "https://example.com/probe"
 
     @JvmStatic
@@ -30,6 +32,10 @@ object AutoStartProbe {
             SOCKET_IO -> Pulsios.recordSocketIo(URL)
             MQTT -> Pulsios.recordMqtt(URL)
             CONCURRENT -> startFromThreads()
+            DISCOVERY -> {
+                Pulsios.start()
+                Thread.sleep(DISCOVERY_MILLIS)
+            }
             SETTINGS -> {
                 Pulsios.ignoredCallSitePackages = emptySet()
                 Pulsios.redactionRules = Pulsios.redactionRules
