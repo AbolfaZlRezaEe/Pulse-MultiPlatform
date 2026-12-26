@@ -4,7 +4,7 @@
 
 **[Website](https://abolfazlrezaee.github.io/Pulsios/)** · **[Screenshots](SCREENSHOTS.md)**
 
-An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulse archive) and remote logging to Pulse Pro.
+An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulse archive) and remote logging to Pulse Pro. A [desktop viewer](#desktop-viewer-and-session-files) shows the logs of your phone on your computer.
 
 It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by Alexander Grebenyuk. See `LICENSE-Pulse.txt`. The LZFSE/LZVN compression follows the format of Apple's `lzfse`; see `LICENSE-lzfse.txt`.
 
@@ -169,6 +169,86 @@ struct PulsiosView: UIViewControllerRepresentable {
 ```
 
 Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to `Info.plist` for remote logging.
+
+## Desktop viewer and session files
+
+Pulsios Viewer is a small desktop app for macOS, Windows and Linux. Your app finds it on the private network, you pair the two once, and every request, log and stream event shows up on your computer while the app runs. Sources can be Android, iOS and desktop apps.
+
+The viewer link is newer than the `1.1.0` tag. Use `main` until the next release.
+
+### Run the viewer
+
+```bash
+git clone https://github.com/AbolfaZlRezaEe/Pulsios.git
+cd Pulsios
+./gradlew :pulsios-viewer:run
+```
+
+An installer for the system you build on: `./gradlew :pulsios-viewer:packageDmg`, `packageMsi` or `packageDeb`. Packaging needs a JDK that has `jpackage`; if yours does not, pass `-PviewerJavaHome=/path/to/jdk`. The installers are not signed. `pulsios-viewer` is not published to JitPack.
+
+A desktop app of your own can turn the same server on:
+
+```kotlin
+val viewer = PulsiosViewer()
+viewer.start()
+PulsiosViewerWindow(viewer, onCloseRequest = ::exitApplication)
+```
+
+`PulsiosViewerScreen(viewer)` is the same content without a window. Call `viewer.close()` when you are done. In `pulsios-noop` these do nothing.
+
+### Pair
+
+1. Start the viewer, then your app on the same network.
+2. The inspector shows "Pulsios Viewer found" (on Android also as a notification). Tap it, or open Settings, and tap Pair.
+3. Both screens show the same six digit code. Compare them and accept on both.
+
+Nothing is sent before that. A paired app reconnects by itself after either side restarts and sends what the viewer missed from the current session. Unpair from either side.
+
+### When the app does not find the computer
+
+| Where the app runs | What to do |
+|---|---|
+| iOS device | Add the two `Info.plist` keys below and allow local network access |
+| iOS simulator | Nothing. It reaches the computer on `127.0.0.1` |
+| Android emulator | Nothing. It reaches the computer on `10.0.2.2` |
+| Android phone on USB | `adb reverse tcp:47632 tcp:47632` |
+| Any other case | Type the address the viewer shows under "This computer" into Settings |
+
+```xml
+<key>NSLocalNetworkUsageDescription</key>
+<string>Send logs to Pulsios Viewer on your computer.</string>
+<key>NSBonjourServices</key>
+<array>
+    <string>_pulsios._tcp</string>
+</array>
+```
+
+- Android: apps that target Android 17 (API 37) or newer need the `ACCESS_LOCAL_NETWORK` permission. The library declares it and asks from the settings screen.
+- Windows: allow the viewer through Windows Defender Firewall on private networks, TCP port `47632`.
+- Linux: open TCP port `47632` if a firewall is on. Discovery uses mDNS (UDP `5353`).
+- If port `47632` is busy the viewer picks another one and shows it.
+
+### Security
+
+The pairing is an ECDH P-256 key exchange. The device commits to its key and nonce before it sees the viewer's, so a machine in the middle cannot search for a matching code. Later connections prove the stored key and derive fresh session keys, and every frame is encrypted with AES-256-GCM with a counter nonce. The crypto comes from [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin).
+
+Redaction happens before anything is stored, so redacted values never reach the viewer. Keys are kept with Android Keystore, the iOS Keychain and Windows DPAPI. On macOS and Linux they are in a file only your user can read.
+
+### Session files
+
+One session, from app launch to close, can be saved as a single `.pulse` file with its requests, headers, bodies, timing, stream events and logs.
+
+- Export: Settings, "Export Current Session", or the menu of any session in the sessions list. Android and iOS open the share sheet.
+- Open: Settings, "Open Session File". In the viewer also use the File menu, or drag and drop. The installers register `.pulse` files.
+- A session that ended with a crash or a kill is still in the list and can be exported.
+- Opened files are read only copies and never mix with live recordings. Files over 512 MB and damaged files are refused.
+
+### Limits
+
+- Bodies over 16 MB are not sent to the viewer.
+- If you remove a device's logs in the viewer while it is connected, a reconnect fills the current session again.
+- Outside Android the "found" notice appears inside the inspector only.
+- The link runs while your app's process runs. A suspended iOS app sends again when it returns.
 
 ## Capture
 
