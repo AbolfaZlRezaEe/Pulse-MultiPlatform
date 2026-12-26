@@ -15,10 +15,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Pulse-MultiPlatform"
-include(":pulse-core")
-include(":pulse-capture")
-include(":pulse-remote")
-include(":pulse-ui")
 include(":pulse")
 include(":pulse-noop")
 include(":pulse-ktor")

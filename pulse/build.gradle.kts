@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     `maven-publish`
 }
 
@@ -41,21 +42,36 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(project(":pulse-core"))
-                api(project(":pulse-capture"))
-                api(project(":pulse-remote"))
-                api(project(":pulse-ui"))
+                api(libs.compose.runtime)
+                api(libs.compose.resources)
+                api(libs.compose.foundation)
+                api(libs.compose.material3)
+                api(libs.coroutines.core)
+                api(libs.serialization.json)
+                api(libs.datetime)
+                api(libs.okio)
+                implementation(libs.androidx.sqlite.bundled)
+                implementation(libs.compose.ui.backhandler)
             }
         }
         androidMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
             dependencies {
+                api(libs.okhttp)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.ktx)
             }
         }
         jvmMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
+            dependencies {
+                api(libs.okhttp)
+                api(libs.compose.desktop)
+                implementation(libs.coroutines.swing)
+                implementation(libs.pdfbox)
+                implementation(libs.jna.platform)
+                implementation(libs.jmdns)
+            }
         }
         commonTest {
             dependencies {
@@ -69,6 +85,11 @@ kotlin {
             }
         }
     }
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "org.abolestan.pulse.resources"
 }
 
 tasks.withType<Test>().configureEach {

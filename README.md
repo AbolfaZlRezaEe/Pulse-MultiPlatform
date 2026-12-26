@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 }
 ```
 
-Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
+Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
 
 ```
 com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.0.0
@@ -132,24 +132,18 @@ Set `PulseDesktop.applicationName` or `PulseDesktop.directory` before `Pulse.sta
 Export the library from your shared framework:
 
 ```kotlin
-val pulseModules = if (pulse == "pulse") listOf("pulse", "pulse-core", "pulse-capture") else listOf("pulse-noop")
-
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
-        pulseModules.forEach { module ->
-            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
-        }
+        export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
     }
 }
 
 sourceSets.commonMain.dependencies {
-    pulseModules.forEach { module ->
-        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
-    }
+    api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
 }
 ```
 
-`pulse` is the variable from the Debug and release snippet above. Exporting `pulse-core` and `pulse-capture` keeps the Swift type names the same as in `pulse-noop`.
+`pulse` is the variable from the Debug and release snippet above.
 
 Then from Swift (`Shared` is your framework name):
 

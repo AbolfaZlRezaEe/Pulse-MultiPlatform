@@ -1,0 +1,250 @@
+package org.abolestan.pulse.capture
+
+import org.abolestan.pulse.format.textOrNull
+import org.abolestan.pulse.model.BodyRecord
+import org.abolestan.pulse.model.DecodingErrorRecord
+import org.abolestan.pulse.model.ErrorRecord
+import org.abolestan.pulse.model.LogMessageRecord
+import org.abolestan.pulse.model.MetricsRecord
+import org.abolestan.pulse.model.NetworkTaskRecord
+import org.abolestan.pulse.model.RequestRecord
+import org.abolestan.pulse.model.ResponseRecord
+import org.abolestan.pulse.model.stream.StreamEventRecord
+import org.abolestan.pulse.model.stream.StreamProtocol
+import org.abolestan.pulse.model.stream.StreamSummary
+import org.abolestan.pulse.model.TaskState
+import org.abolestan.pulse.model.TaskType
+import org.abolestan.pulse.redaction.Redactor
+import org.abolestan.pulse.store.InspectorStore
+import org.abolestan.pulse.stream.StreamEvent
+import kotlin.io.encoding.Base64
+import kotlin.time.Clock
+
+class NetworkRecorder internal constructor(
+    private val store: InspectorStore,
+    private val redactor: Redactor,
+) {
+    constructor(store: InspectorStore) : this(store, Redactor())
+
+    private companion object {
+        const val REQUEST_SUFFIX = ".request"
+        const val RESPONSE_SUFFIX = ".response"
+        const val STATUS_ERROR_THRESHOLD = 400
+        const val MESSAGE_LENGTH_LIMIT = 200_000
+        const val DECODING_FAILED = "Decoding Failed"
+    }
+
+    private val decodingErrorParser = DecodingErrorParser()
+    private val pendingDecodingErrors = mutableMapOf<String, DecodingErrorRecord>()
+
+    val bodySizeLimit: Long = store.configuration.bodySizeLimit
+    val streamPayloadLimit: Long = store.configuration.streamPayloadLimit
+
+    fun start(
+        request: RequestRecord,
+        taskType: TaskType = TaskType.DATA,
+    ): String {
+        val id = store.newId()
+        val createdAt = now()
+        store.addTask {
+            NetworkTaskRecord(
+                id = id,
+                sessionId = store.currentSessionId,
+                createdAt = createdAt,
+                taskType = taskType,
+                originalRequest = redactor.request(request),
+            )
+        }
+        return id
+    }
+
+    fun progress(
+        id: String,
+        completed: Long,
+        total: Long,
+    ) = store.updateProgress(id, completed, total)
+
+    fun openStream(
+        id: String,
+        protocol: StreamProtocol,
+        response: ResponseRecord? = null,
+    ) = store.updateTask(id) { task ->
+        task.copy(
+            response = response?.let(redactor::response) ?: task.response,
+            stream = StreamSummary(protocol),
+        )
+    }
+
+    fun streamEvents(
+        id: String,
+        events: () -> List<StreamEvent>,
+    ) {
+        val createdAt = now()
+        store.addStreamEvents(id) { firstIndex ->
+            events().mapIndexed { offset, event ->
+                record(
+                    event = event,
+                    index = firstIndex + offset,
+                    createdAt = createdAt,
+                )
+            }
+        }
+    }
+
+    fun complete(
+        id: String,
+        completion: TaskCompletion,
+    ) = complete(id) { completion }
+
+    fun complete(
+        id: String,
+        completion: () -> TaskCompletion,
+    ) {
+        val finishedAt = now()
+        store.updateTask(id) { task -> completed(task, completion(), finishedAt) }
+    }
+
+    fun log(record: LogRecord) {
+        val id = store.newId()
+        val createdAt = now()
+        store.addMessage {
+            val location = (record.callSite ?: record.throwable)?.let(::sourceLocation)
+            LogMessageRecord(
+                id = id,
+                sessionId = store.currentSessionId,
+                createdAt = createdAt,
+                level = record.level,
+                label = record.label,
+                text = redactor.text(
+                    (record.throwable?.stackTraceToString() ?: record.text).take(MESSAGE_LENGTH_LIMIT),
+                ),
+                file = location?.file.orEmpty(),
+                function = location?.function.orEmpty(),
+                line = location?.line ?: 0,
+                metadata = redactor.metadata(record.metadata),
+            )
+        }
+    }
+
+    fun decodingFailed(
+        method: String,
+        url: String,
+        cause: Throwable,
+    ) = store.execute {
+        val redactedUrl = redactor.url(url)
+        val task = store.latestTask { it.method.equals(method, ignoreCase = true) && it.url == redactedUrl }
+            ?: return@execute
+        val parsed = decodingErrorParser.parse(cause)
+        val error = parsed.copy(description = redactor.text(parsed.description))
+        if (task.state == TaskState.PENDING) {
+            pendingDecodingErrors[task.id] = error
+        } else {
+            store.updateTaskNow(task.failedDecoding(error))
+        }
+    }
+
+    private fun NetworkTaskRecord.failedDecoding(decodingError: DecodingErrorRecord): NetworkTaskRecord = copy(
+        state = TaskState.FAILURE,
+        error = ErrorRecord(
+            domain = DecodingErrorRecord.DOMAIN,
+            code = decodingError.kind.code,
+            description = decodingError.toString(),
+            shortDescription = DECODING_FAILED,
+            decodingError = decodingError,
+        ),
+    )
+
+    private fun completed(
+        task: NetworkTaskRecord,
+        completion: TaskCompletion,
+        finishedAt: Long,
+    ): NetworkTaskRecord {
+        val response = completion.response?.let(redactor::response)
+        val currentRequest = completion.currentRequest?.let(redactor::request)
+        val requestBody = saveBody(
+            task = task,
+            suffix = REQUEST_SUFFIX,
+            data = completion.requestBody,
+            contentType = currentRequest?.contentType ?: task.originalRequest.contentType,
+        )
+        val responseBody = saveBody(
+            task = task,
+            suffix = RESPONSE_SUFFIX,
+            data = completion.responseBody,
+            contentType = response?.contentType,
+        )
+        val isFailure = completion.error != null || (response?.statusCode ?: 0) >= STATUS_ERROR_THRESHOLD
+        val finished = task.copy(
+            state = if (isFailure) TaskState.FAILURE else TaskState.SUCCESS,
+            response = response ?: task.response,
+            currentRequest = currentRequest,
+            error = completion.error?.let {
+                it.copy(
+                    description = redactor.text(it.description),
+                    shortDescription = redactor.text(it.shortDescription),
+                )
+            },
+            durationMillis = completion.metrics?.let { it.taskEnd - it.taskStart }
+                ?: (finishedAt - task.createdAt),
+            requestBody = requestBody,
+            requestBodySize = completion.requestBodySize,
+            responseBody = responseBody,
+            responseBodySize = completion.responseBodySize,
+            metrics = completion.metrics?.let(::redacted),
+            isFromCache = completion.isFromCache,
+        )
+        val decodingError = pendingDecodingErrors.remove(task.id) ?: return finished
+        return if (isFailure) finished else finished.failedDecoding(decodingError)
+    }
+
+    private fun record(
+        event: StreamEvent,
+        index: Long,
+        createdAt: Long,
+    ): StreamEventRecord {
+        val limit = streamPayloadLimit.toInt()
+        val payload = if (event.payload.size > limit) event.payload.copyOf(limit) else event.payload
+        val redacted = redactor.body(payload, null)
+        val text = if (event.isBinary) textOrNull(redacted) else redacted.decodeToString()
+        return StreamEventRecord(
+            index = index,
+            createdAt = createdAt,
+            kind = event.kind,
+            direction = event.direction,
+            name = redactor.text(event.name),
+            text = text.orEmpty(),
+            binary = if (text == null) Base64.encode(redacted) else null,
+            size = event.size,
+            attributes = event.attributes.mapValues { redactor.text(it.value) },
+            isTruncated = event.isTruncated || event.payload.size > limit,
+        )
+    }
+
+    private fun redacted(metrics: MetricsRecord): MetricsRecord = metrics.copy(
+        transactions = metrics.transactions.map { transaction ->
+            transaction.copy(
+                request = redactor.request(transaction.request),
+                response = transaction.response?.let(redactor::response),
+            )
+        },
+    )
+
+    private fun saveBody(
+        task: NetworkTaskRecord,
+        suffix: String,
+        data: ByteArray?,
+        contentType: String?,
+    ): BodyRecord? {
+        if (data == null || data.isEmpty() || data.size > bodySizeLimit) return null
+        val redacted = redactor.body(data, contentType)
+        val fileName = task.id + suffix
+        if (runCatching { store.writeBody(task.sessionId, fileName, redacted) }.isFailure) return null
+        return BodyRecord(
+            fileName = fileName,
+            size = redacted.size.toLong(),
+            contentType = contentType,
+        )
+    }
+
+    private fun now(): Long = Clock.System.now().toEpochMilliseconds()
+}

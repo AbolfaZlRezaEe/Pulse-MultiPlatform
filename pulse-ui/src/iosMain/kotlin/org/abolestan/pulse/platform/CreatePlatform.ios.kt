@@ -1,3 +1,0 @@
-package org.abolestan.pulse.platform
-
-actual fun createInspectorPlatform(): InspectorPlatform = IosInspectorPlatform()
