@@ -142,7 +142,7 @@ private fun Root(
 private fun screenBackground(route: InspectorRoute?): Color {
     val colors = LocalInspectorColors.current
     return when (route) {
-        is InspectorRoute.Task, is InspectorRoute.Metrics, is InspectorRoute.StoreDetails,
+        null, is InspectorRoute.Task, is InspectorRoute.Metrics, is InspectorRoute.StoreDetails,
         is InspectorRoute.MessageDetails,
         -> colors.groupedBackground
         else -> colors.background

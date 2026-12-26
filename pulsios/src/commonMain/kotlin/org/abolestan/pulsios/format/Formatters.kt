@@ -38,7 +38,7 @@ internal fun formatDuration(
 }
 
 internal fun formatBytes(bytes: Long): String = when {
-    bytes == 0L -> "Zero KB"
+    bytes == 0L -> "0 bytes"
     bytes == 1L -> "1 byte"
     bytes < 1000 -> "$bytes bytes"
     bytes < 999_500 -> "${(bytes / 1000.0).roundToLong()} KB"

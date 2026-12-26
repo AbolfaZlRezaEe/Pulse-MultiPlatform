@@ -312,10 +312,10 @@ private fun TransactionSummary(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 val style = textStyle(size = 13, color = colors.secondary)
-                Symbol(InspectorIcons.arrowDownCircle, colors.secondary, 13.dp)
+                Symbol(InspectorIcons.arrowUpCircle, colors.secondary, 13.dp)
                 Label(formatBytes(transaction.transferSize.totalBytesSent), style)
                 Spacer(Modifier.width(6.dp))
-                Symbol(InspectorIcons.arrowUpCircle, colors.secondary, 13.dp)
+                Symbol(InspectorIcons.arrowDownCircle, colors.secondary, 13.dp)
                 Label(formatBytes(transaction.transferSize.totalBytesReceived), style)
             }
         }

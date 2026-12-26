@@ -12,7 +12,7 @@ import androidx.compose.ui.window.rememberWindowState
 import org.abolestan.pulsios.platform.DesktopOperatingSystem
 import org.abolestan.pulsios.resources.Res
 import org.abolestan.pulsios.resources.inspector_window_title
-import org.abolestan.pulsios.resources.svg_ic_pulsios_mark
+import org.abolestan.pulsios.resources.svg_ic_pulsios_mark_small
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Image
@@ -28,7 +28,7 @@ fun PulsiosWindow(
     Window(
         onCloseRequest = onCloseRequest,
         icon = if (iconImages.isEmpty() && DesktopOperatingSystem.current != DesktopOperatingSystem.MAC_OS) {
-            painterResource(Res.drawable.svg_ic_pulsios_mark)
+            painterResource(Res.drawable.svg_ic_pulsios_mark_small)
         } else {
             null
         },

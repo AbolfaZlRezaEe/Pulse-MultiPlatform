@@ -171,6 +171,6 @@ class QueryTest {
         assertEquals("1.3 s", formatDuration(1300))
         assertEquals("86 bytes", formatBytes(86))
         assertEquals("1 KB", formatBytes(1200))
-        assertEquals("Zero KB", formatBytes(0))
+        assertEquals("0 bytes", formatBytes(0))
     }
 }
