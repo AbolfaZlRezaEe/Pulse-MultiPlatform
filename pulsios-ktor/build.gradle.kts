@@ -5,6 +5,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-opt-in=org.abolestan.pulsios.InternalPulsiosApi")
+    }
+
     android {
         namespace = "org.abolestan.pulsios.ktor"
         compileSdk {

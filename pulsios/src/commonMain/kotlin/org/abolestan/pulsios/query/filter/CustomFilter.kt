@@ -3,7 +3,7 @@ package org.abolestan.pulsios.query.filter
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CustomFilter(
+internal data class CustomFilter(
     val id: String,
     val field: CustomField = CustomField.URL,
     val value: String = "",

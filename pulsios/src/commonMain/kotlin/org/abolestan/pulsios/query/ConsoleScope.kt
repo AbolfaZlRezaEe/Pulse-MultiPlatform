@@ -3,7 +3,7 @@ package org.abolestan.pulsios.query
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class ConsoleScope(
+internal data class ConsoleScope(
     val mode: ConsoleMode,
     val filters: ConsoleFilters,
     val sessions: Set<String>,

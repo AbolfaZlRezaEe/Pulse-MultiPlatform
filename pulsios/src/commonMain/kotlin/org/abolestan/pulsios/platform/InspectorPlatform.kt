@@ -9,7 +9,7 @@ import org.abolestan.pulsios.remote.RemoteTransport
 import org.abolestan.pulsios.store.SessionLock
 
 /** The platform services that the inspector needs. */
-interface InspectorPlatform {
+internal interface InspectorPlatform {
     val fileSystem: FileSystem
     /** Where sessions and settings are stored. */
     val rootDirectory: Path

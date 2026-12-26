@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.ui.state
 
-enum class TextSource {
+internal enum class TextSource {
     REQUEST_BODY,
     RESPONSE_BODY,
     REQUEST_HEADERS,

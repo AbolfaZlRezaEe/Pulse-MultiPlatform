@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.capture
 
+import org.abolestan.pulsios.InternalPulsiosApi
 import org.abolestan.pulsios.format.textOrNull
 import org.abolestan.pulsios.model.BodyRecord
 import org.abolestan.pulsios.model.DecodingErrorRecord
@@ -26,12 +27,12 @@ import kotlin.time.Clock
  *
  * Unlike `Pulsios`, it does not start Pulsios: get it from `Pulsios.recorder` after `Pulsios.start()`.
  */
+@InternalPulsiosApi
 class NetworkRecorder internal constructor(
     private val store: InspectorStore,
     private val redactor: Redactor,
 ) {
-    /** Creates a recorder for [store] with the built-in redaction rules only. */
-    constructor(store: InspectorStore) : this(store, Redactor())
+    internal constructor(store: InspectorStore) : this(store, Redactor())
 
     private companion object {
         const val REQUEST_SUFFIX = ".request"
@@ -169,9 +170,7 @@ class NetworkRecorder internal constructor(
                 createdAt = createdAt,
                 level = record.level,
                 label = record.label,
-                text = redactor.text(
-                    (record.throwable?.stackTraceToString() ?: record.text).take(MESSAGE_LENGTH_LIMIT),
-                ),
+                text = redactor.text(text(record).take(MESSAGE_LENGTH_LIMIT)),
                 file = location?.file.orEmpty(),
                 function = location?.function.orEmpty(),
                 line = location?.line ?: 0,
@@ -202,6 +201,11 @@ class NetworkRecorder internal constructor(
         } else {
             store.updateTaskNow(task.failedDecoding(error))
         }
+    }
+
+    private fun text(record: LogRecord): String {
+        val trace = record.throwable?.stackTraceToString() ?: return record.text
+        return if (record.text.isEmpty()) trace else record.text + "\n" + trace
     }
 
     private fun NetworkTaskRecord.failedDecoding(decodingError: DecodingErrorRecord): NetworkTaskRecord = copy(

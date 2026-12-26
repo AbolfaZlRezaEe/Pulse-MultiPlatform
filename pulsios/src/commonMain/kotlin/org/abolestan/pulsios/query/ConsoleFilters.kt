@@ -13,7 +13,7 @@ import org.abolestan.pulsios.model.TaskState
 import org.abolestan.pulsios.model.TaskType
 
 @Serializable
-data class ConsoleFilters(
+internal data class ConsoleFilters(
     val statusMin: String = "",
     val statusMax: String = "",
     val durationMin: String = "",

@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.ui.theme
 
-object InspectorIcons {
+internal object InspectorIcons {
     private const val CIRCLE = "M12,2.5 A9.5,9.5 0 1,1 11.99,2.5 Z"
 
     val close = outline("M6,6 L18,18 M18,6 L6,18", 2.2f)

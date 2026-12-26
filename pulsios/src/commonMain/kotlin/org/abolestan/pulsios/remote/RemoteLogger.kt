@@ -19,8 +19,8 @@ import org.abolestan.pulsios.store.InspectorEvent
 import org.abolestan.pulsios.store.InspectorStore
 import kotlin.time.Duration.Companion.seconds
 
-/** Sends records to Pulse Pro on the local network. Use `Pulsios.remoteLogger`. */
-class RemoteLogger(
+/** Sends records to Pulse Pro on the local network. */
+internal class RemoteLogger(
     private val store: InspectorStore,
     private val session: SessionRecord,
     private val transport: RemoteTransport,

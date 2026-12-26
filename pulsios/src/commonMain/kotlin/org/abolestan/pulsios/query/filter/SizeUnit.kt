@@ -6,7 +6,7 @@ import org.abolestan.pulsios.resources.inspector_unit_kilobytes
 import org.abolestan.pulsios.resources.inspector_unit_megabytes
 import org.jetbrains.compose.resources.StringResource
 
-enum class SizeUnit(
+internal enum class SizeUnit(
     val title: StringResource,
     val bytes: Long,
 ) {

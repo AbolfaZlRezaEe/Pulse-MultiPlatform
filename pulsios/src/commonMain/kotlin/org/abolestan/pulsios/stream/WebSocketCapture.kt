@@ -1,5 +1,6 @@
 package org.abolestan.pulsios.stream
 
+import org.abolestan.pulsios.InternalPulsiosApi
 import org.abolestan.pulsios.capture.NetworkRecorder
 import org.abolestan.pulsios.model.ResponseRecord
 import org.abolestan.pulsios.model.stream.StreamAttribute
@@ -8,6 +9,7 @@ import org.abolestan.pulsios.model.stream.StreamEventKind
 import org.abolestan.pulsios.model.stream.StreamProtocol
 
 /** Used by the integrations to record a WebSocket connection. */
+@InternalPulsiosApi
 class WebSocketCapture(
     private val recorder: NetworkRecorder,
     private val id: String,

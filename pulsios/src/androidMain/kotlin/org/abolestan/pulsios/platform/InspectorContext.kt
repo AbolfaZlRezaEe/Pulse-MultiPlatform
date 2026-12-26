@@ -5,7 +5,7 @@ import android.content.Context
 
 /** Holds the application `Context`. Set by `PulsiosInitProvider`; apps do not need it. */
 @SuppressLint("StaticFieldLeak")
-object InspectorContext {
+internal object InspectorContext {
     lateinit var application: Context
 
     internal val isReady: Boolean

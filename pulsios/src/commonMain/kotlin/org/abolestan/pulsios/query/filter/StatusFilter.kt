@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-enum class StatusFilter(val range: IntRange) {
+internal enum class StatusFilter(val range: IntRange) {
     SUCCESS(200..299),
     REDIRECTS(300..399),
     CLIENT_ERRORS(400..499),

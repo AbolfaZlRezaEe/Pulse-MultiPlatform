@@ -12,7 +12,7 @@ import org.abolestan.pulsios.query.filter.MatchKind
 import org.abolestan.pulsios.query.filter.StringOptions
 import org.abolestan.pulsios.query.filter.TextMatcher
 
-class SearchEngine(
+internal class SearchEngine(
     term: String,
     options: StringOptions,
     private val scopes: Set<SearchScope>,

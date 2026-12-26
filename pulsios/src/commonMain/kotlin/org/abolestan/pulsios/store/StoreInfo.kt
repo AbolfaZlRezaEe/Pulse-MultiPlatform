@@ -1,7 +1,7 @@
 package org.abolestan.pulsios.store
 
 /** Counts and sizes of the store, in bytes. */
-data class StoreInfo(
+internal data class StoreInfo(
     val createdAt: Long,
     val messageCount: Int,
     val taskCount: Int,

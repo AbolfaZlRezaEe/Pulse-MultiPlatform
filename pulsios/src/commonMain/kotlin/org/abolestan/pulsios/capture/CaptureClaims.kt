@@ -2,9 +2,11 @@ package org.abolestan.pulsios.capture
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import org.abolestan.pulsios.InternalPulsiosApi
 import org.abolestan.pulsios.format.percentDecode
 
 /** Used by the integrations so that a call seen by two layers is recorded once. */
+@InternalPulsiosApi
 object CaptureClaims {
     private const val SCHEME_SEPARATOR = "://"
     private const val SECURE_SCHEME = "https"

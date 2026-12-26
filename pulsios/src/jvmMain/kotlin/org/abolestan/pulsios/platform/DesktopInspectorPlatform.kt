@@ -33,7 +33,7 @@ import java.io.File
 import javax.swing.SwingUtilities
 
 /** Desktop implementation of `InspectorPlatform`. Configure it with `PulsiosDesktop`. */
-class DesktopInspectorPlatform(
+internal class DesktopInspectorPlatform(
     directory: File = PulsiosDesktop.directory ?: DesktopDirectories.cache(PulsiosDesktop.applicationName),
 ) : InspectorPlatform {
     private companion object {

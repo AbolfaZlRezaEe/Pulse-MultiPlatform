@@ -14,7 +14,7 @@ import org.abolestan.pulsios.store.InspectorStore
 import java.io.File
 import java.nio.file.Files
 
-class BenchmarkFixture(
+internal class BenchmarkFixture(
     private val sessionId: String = "benchmark",
     val directory: File = Files.createTempDirectory("inspector_benchmark").toFile(),
 ) {

@@ -2,7 +2,7 @@ package org.abolestan.pulsios.ui.state
 
 import org.abolestan.pulsios.model.stream.StreamEventRecord
 
-sealed interface InspectorRoute {
+internal sealed interface InspectorRoute {
     data class Task(val id: String) : InspectorRoute
 
     data class Message(val id: String) : InspectorRoute

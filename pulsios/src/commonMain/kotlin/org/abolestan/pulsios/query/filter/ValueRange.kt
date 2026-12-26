@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-class ValueRange(
+internal class ValueRange(
     minimum: String,
     maximum: String,
     multiplier: Long,

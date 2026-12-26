@@ -69,7 +69,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The inspector UI for a given controller. Use `PulsiosScreen` in apps. */
 @Composable
-fun PulsiosContent(
+internal fun PulsiosContent(
     controller: InspectorController,
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,

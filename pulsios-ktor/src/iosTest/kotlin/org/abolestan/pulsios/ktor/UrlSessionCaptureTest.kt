@@ -8,7 +8,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.abolestan.pulsios.Pulsios
 import org.abolestan.pulsios.capture.IosUrlSessionCapture
-import org.abolestan.pulsios.capture.toByteArray
 import org.abolestan.pulsios.model.TaskState
 import org.abolestan.pulsios.model.stream.StreamEventKind
 import platform.Foundation.HTTPBody
@@ -18,10 +17,12 @@ import platform.Foundation.NSData
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSInputStream
 import platform.Foundation.NSMutableURLRequest
+import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLSession
 import platform.Foundation.NSURLSessionConfiguration
 import platform.Foundation.NSURLSessionTask
+import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.dataTaskWithRequest
 import platform.Foundation.inputStreamWithData
@@ -60,6 +61,9 @@ class UrlSessionCaptureTest {
         server.stop()
     }
 
+    private fun text(data: NSData): String =
+        NSString.create(data = data, encoding = NSUTF8StringEncoding)?.toString().orEmpty()
+
     private fun marker(): String = "id=" + Uuid.random().toString()
 
     private fun request(
@@ -80,7 +84,7 @@ class UrlSessionCaptureTest {
 
     private suspend fun run(start: ((NSData?, String?) -> Unit) -> NSURLSessionTask): String {
         val result = CompletableDeferred<String>()
-        start { body, error -> result.complete(error ?: body?.toByteArray()?.decodeToString().orEmpty()) }.resume()
+        start { body, error -> result.complete(error ?: body?.let(::text).orEmpty()) }.resume()
         return withTimeout(20_000) { result.await() }
     }
 

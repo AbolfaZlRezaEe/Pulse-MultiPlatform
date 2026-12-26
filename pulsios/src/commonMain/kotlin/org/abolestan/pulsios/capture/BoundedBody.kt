@@ -2,8 +2,10 @@ package org.abolestan.pulsios.capture
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import org.abolestan.pulsios.InternalPulsiosApi
 
 /** Used by the integrations to collect a body up to a size limit. Over it, only the size is kept. */
+@InternalPulsiosApi
 class BoundedBody(
     private val limit: Long,
 ) {

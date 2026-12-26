@@ -9,7 +9,7 @@ import org.abolestan.pulsios.query.filter.StringOptions
 import org.abolestan.pulsios.search.SearchScope
 
 @Serializable
-data class ConsoleSettings(
+internal data class ConsoleSettings(
     val mode: ConsoleMode = ConsoleMode.NETWORK,
     val sortKey: SortKey = SortKey.DATE,
     val isAscending: Boolean = false,

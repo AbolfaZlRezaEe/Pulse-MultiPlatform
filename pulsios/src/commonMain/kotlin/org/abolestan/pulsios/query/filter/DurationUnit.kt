@@ -6,7 +6,7 @@ import org.abolestan.pulsios.resources.inspector_unit_minutes
 import org.abolestan.pulsios.resources.inspector_unit_seconds
 import org.jetbrains.compose.resources.StringResource
 
-enum class DurationUnit(
+internal enum class DurationUnit(
     val title: StringResource,
     val millis: Long,
 ) {

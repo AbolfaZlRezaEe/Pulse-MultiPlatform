@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import org.abolestan.pulsios.model.InspectorEntry
 
 @Immutable
-class ConsoleContent(
+internal class ConsoleContent(
     val scope: ConsoleScope,
     val entries: List<InspectorEntry>,
     val sections: List<EntrySection>?,

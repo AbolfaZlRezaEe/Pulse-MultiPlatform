@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 
 /** The state of remote logging. */
 @Immutable
-data class RemoteState(
+internal data class RemoteState(
     val isEnabled: Boolean = false,
     val servers: List<RemoteServer> = emptyList(),
     val browserError: RemoteBrowserError? = null,

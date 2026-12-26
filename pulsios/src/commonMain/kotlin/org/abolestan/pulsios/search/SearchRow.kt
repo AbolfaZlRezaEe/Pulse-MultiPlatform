@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import org.abolestan.pulsios.model.InspectorEntry
 
 @Immutable
-sealed interface SearchRow {
+internal sealed interface SearchRow {
     val key: String
 
     data class Entry(

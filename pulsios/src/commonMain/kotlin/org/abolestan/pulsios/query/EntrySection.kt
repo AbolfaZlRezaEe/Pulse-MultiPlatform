@@ -5,7 +5,7 @@ import org.abolestan.pulsios.model.InspectorEntry
 import org.jetbrains.compose.resources.StringResource
 
 @Immutable
-data class EntrySection(
+internal data class EntrySection(
     val id: String,
     val title: String,
     val titleResource: StringResource? = null,

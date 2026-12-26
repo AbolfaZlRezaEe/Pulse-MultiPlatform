@@ -6,7 +6,7 @@ import org.abolestan.pulsios.remote.RemoteChannel
 import org.abolestan.pulsios.remote.RemoteServer
 import org.abolestan.pulsios.remote.RemoteTransport
 
-object SampleRemoteTransport : RemoteTransport {
+internal object SampleRemoteTransport : RemoteTransport {
     override fun browse(): Flow<List<RemoteServer>> = MutableStateFlow(
         listOf(
             RemoteServer("MacBook Pro", isProtected = true),

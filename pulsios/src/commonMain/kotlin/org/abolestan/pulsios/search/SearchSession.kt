@@ -4,7 +4,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.abolestan.pulsios.model.InspectorEntry
 
-class SearchSession(
+internal class SearchSession(
     private val engine: SearchEngine,
     entries: List<InspectorEntry>,
 ) {

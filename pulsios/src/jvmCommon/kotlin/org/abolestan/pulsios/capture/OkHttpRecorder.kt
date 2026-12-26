@@ -29,7 +29,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 /** The implementation behind `pulsiosInterceptor()`. Use `addPulsios()` in apps. */
-class OkHttpRecorder(
+internal class OkHttpRecorder(
     private val recorder: () -> NetworkRecorder?,
 ) : Interceptor, EventListener.Factory {
     private companion object {

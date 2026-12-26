@@ -10,7 +10,7 @@ package org.abolestan.pulsios.store
  * @property streamSizeLimit stream size kept for an open stream.
  * @property maxAgeMillis older sessions are removed.
  */
-data class StoreConfiguration(
+internal data class StoreConfiguration(
     val sizeLimit: Long = 256L * 1_000_000,
     val bodySizeLimit: Long = 8L * 1_048_576,
     val streamEventLimit: Int = 10_000,

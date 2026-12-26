@@ -1,10 +1,12 @@
 package org.abolestan.pulsios.stream
 
+import org.abolestan.pulsios.InternalPulsiosApi
 import org.abolestan.pulsios.model.stream.StreamAttribute
 import org.abolestan.pulsios.model.stream.StreamDirection
 import org.abolestan.pulsios.model.stream.StreamEventKind
 
 /** A stream event before it is stored. */
+@InternalPulsiosApi
 class StreamEvent(
     val kind: StreamEventKind,
     val direction: StreamDirection,

@@ -1,7 +1,7 @@
 package org.abolestan.pulsios.export
 
 /** Export formats. `ARCHIVE` is a `.pulse` file that the inspector and the viewer can open. */
-enum class ShareFormat(
+internal enum class ShareFormat(
     val extension: String,
     val mimeType: String,
 ) {

@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-enum class MatchRule {
+internal enum class MatchRule {
     CONTAINS,
     MATCHES,
     BEGINS,

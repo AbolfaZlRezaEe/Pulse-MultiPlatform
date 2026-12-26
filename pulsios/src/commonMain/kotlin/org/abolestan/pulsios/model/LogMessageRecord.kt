@@ -2,13 +2,15 @@ package org.abolestan.pulsios.model
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
+import org.abolestan.pulsios.InternalPulsiosApi
 
 /**
  * A stored log message.
  *
  * @property createdAt time in milliseconds since the epoch.
- * @property text the message, or the stack trace if an error was logged. Already redacted.
+ * @property text the message, followed by the stack trace if an error was logged. Already redacted.
  */
+@InternalPulsiosApi
 @Immutable
 @Serializable
 data class LogMessageRecord(

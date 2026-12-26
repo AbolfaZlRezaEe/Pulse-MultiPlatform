@@ -3,7 +3,7 @@ package org.abolestan.pulsios.search
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class SearchOccurrence(
+internal data class SearchOccurrence(
     val scope: SearchScope,
     val line: Int,
     val column: Int,

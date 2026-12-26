@@ -1,6 +1,7 @@
 package org.abolestan.pulsios.model
 
 import kotlinx.serialization.Serializable
+import org.abolestan.pulsios.InternalPulsiosApi
 
 /**
  * One app launch, with the app and device it ran on.
@@ -9,6 +10,7 @@ import kotlinx.serialization.Serializable
  * @property importedAt set when the session was opened from a `.pulse` file.
  * @property archiveName the name of that file.
  */
+@InternalPulsiosApi
 @Serializable
 data class SessionRecord(
     val id: String,

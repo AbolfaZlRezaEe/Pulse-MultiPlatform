@@ -12,7 +12,7 @@ import platform.Foundation.NSData
  * One event stream or WebSocket reported through [IosNetworkCapture]. The message functions are for WebSockets,
  * [receive] and [finish] for server sent events. Frame payloads over 256 KB are cut.
  */
-class IosStreamCapture(
+class IosStreamCapture internal constructor(
     private val events: EventStreamCapture?,
     private val socket: WebSocketCapture?,
     private val payloadLimit: Long,

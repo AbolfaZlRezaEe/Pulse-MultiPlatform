@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-enum class CustomField {
+internal enum class CustomField {
     URL,
     HOST,
     PATH,

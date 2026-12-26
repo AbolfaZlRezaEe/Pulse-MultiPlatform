@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.ui.state
 
-enum class InspectorSheet {
+internal enum class InspectorSheet {
     FILTERS,
     RECENT_FILTERS,
     SESSIONS,

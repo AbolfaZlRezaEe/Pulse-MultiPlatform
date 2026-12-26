@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.format
 
-class SpanList : AbstractList<TextSpan>() {
+internal class SpanList : AbstractList<TextSpan>() {
     private companion object {
         const val INITIAL_CAPACITY = 64
         const val KIND_BITS = 4

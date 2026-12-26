@@ -11,6 +11,7 @@ import org.abolestan.pulsios.model.LogLevel
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -18,6 +19,7 @@ import kotlin.test.assertTrue
 class EntryPointTest {
     private companion object {
         const val LABEL = "Auth"
+        const val THROWABLE_LABEL = "Upload"
         const val SECRET = "s3cr3t"
         const val SCREEN = "login"
         const val FILE_NAME = "EntryPointTest.kt"
@@ -74,5 +76,23 @@ class EntryPointTest {
         assertEquals("done", body)
         assertTrue(Pulsios.isStarted)
         assertEquals(1, Pulsios.store.snapshot.value.tasks.count { it.url == URL })
+    }
+
+    @Test
+    fun `error log with a throwable should keep the message before the stack trace`() {
+        Pulsios.log(
+            level = LogLevel.ERROR,
+            label = THROWABLE_LABEL,
+            message = "upload failed",
+            throwable = IllegalStateException("no session"),
+        )
+
+        val message = runBlocking {
+            Pulsios.store.awaitIdle()
+            Pulsios.store.snapshot.value.messages.single { it.label == THROWABLE_LABEL }
+        }
+
+        assertTrue(message.text.startsWith("upload failed\njava.lang.IllegalStateException: no session"))
+        assertContains(message.text, "at org.abolestan.pulsios.EntryPointTest")
     }
 }

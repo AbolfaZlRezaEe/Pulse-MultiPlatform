@@ -15,7 +15,7 @@ import org.abolestan.pulsios.ui.state.InspectorController
 import java.io.File
 import java.nio.file.Files
 
-object SampleInspector {
+internal object SampleInspector {
     private const val SESSION_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
 
     fun controller(

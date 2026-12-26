@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.format
 
-enum class TokenKind {
+internal enum class TokenKind {
     PLAIN,
     PUNCTUATION,
     KEY,

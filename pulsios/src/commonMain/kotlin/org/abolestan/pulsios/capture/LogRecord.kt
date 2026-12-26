@@ -1,8 +1,10 @@
 package org.abolestan.pulsios.capture
 
+import org.abolestan.pulsios.InternalPulsiosApi
 import org.abolestan.pulsios.model.LogLevel
 
 /** A log message before it is stored, passed to `NetworkRecorder.log`. */
+@InternalPulsiosApi
 class LogRecord(
     val level: LogLevel,
     val label: String,

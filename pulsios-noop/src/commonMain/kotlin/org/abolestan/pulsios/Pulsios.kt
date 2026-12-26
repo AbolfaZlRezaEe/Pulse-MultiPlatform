@@ -9,7 +9,7 @@ import org.abolestan.pulsios.redaction.RedactionRules
 
 /**
  * The release build replacement of `Pulsios`. It records, stores and sends nothing, and never starts.
- * It has the same recording API as `pulsios`, but no `store`, `recorder`, `remoteLogger`, `platform` or `delegate`.
+ * It has the same recording API as `pulsios`, but no `delegate`, and none of what `pulsios` marks as `InternalPulsiosApi`.
  */
 object Pulsios {
     /** Always `false` here, `true` in `pulsios`. */

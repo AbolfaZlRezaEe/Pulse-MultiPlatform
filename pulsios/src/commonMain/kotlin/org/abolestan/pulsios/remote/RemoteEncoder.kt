@@ -26,7 +26,7 @@ import org.abolestan.pulsios.model.TransactionRecord
 import kotlin.io.encoding.Base64
 
 /** Encodes records in the Pulse remote logging format. */
-class RemoteEncoder {
+internal class RemoteEncoder {
     companion object {
         const val OPEN_MESSAGE = "openMessageDetails"
         const val OPEN_TASK = "openTaskDetails"

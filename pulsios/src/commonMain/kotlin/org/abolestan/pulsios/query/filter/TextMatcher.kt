@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-class TextMatcher(
+internal class TextMatcher(
     term: String,
     private val options: StringOptions = StringOptions(),
 ) {

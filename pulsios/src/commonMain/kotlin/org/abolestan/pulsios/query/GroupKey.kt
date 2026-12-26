@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query
 
-enum class GroupKey {
+internal enum class GroupKey {
     URL,
     HOST,
     METHOD,

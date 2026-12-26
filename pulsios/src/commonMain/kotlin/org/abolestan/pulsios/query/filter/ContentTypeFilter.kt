@@ -18,7 +18,7 @@ import org.abolestan.pulsios.resources.inspector_type_webp
 import org.abolestan.pulsios.resources.inspector_type_xml
 import org.jetbrains.compose.resources.StringResource
 
-enum class ContentTypeFilter(
+internal enum class ContentTypeFilter(
     val title: StringResource,
     val value: String,
 ) {

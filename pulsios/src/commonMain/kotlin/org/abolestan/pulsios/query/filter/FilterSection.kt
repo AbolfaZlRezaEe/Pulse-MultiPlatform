@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query.filter
 
-enum class FilterSection {
+internal enum class FilterSection {
     RESPONSE,
     REQUEST,
     CUSTOM,

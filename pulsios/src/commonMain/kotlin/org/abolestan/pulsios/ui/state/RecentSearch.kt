@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import org.abolestan.pulsios.query.filter.StringOptions
 
 @Serializable
-data class RecentSearch(
+internal data class RecentSearch(
     val term: String,
     val options: StringOptions = StringOptions(),
 )

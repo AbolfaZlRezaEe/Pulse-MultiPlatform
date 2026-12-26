@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import org.abolestan.pulsios.query.ConsoleFilters
 
 @Serializable
-data class RecentFilters(
+internal data class RecentFilters(
     val filters: ConsoleFilters,
     val createdAt: Long,
 )

@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.search
 
-enum class SearchScope(val title: String) {
+internal enum class SearchScope(val title: String) {
     URL("URL"),
     RESPONSE_BODY("Response Body"),
     REQUEST_BODY("Request Body"),

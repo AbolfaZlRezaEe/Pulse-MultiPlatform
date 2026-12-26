@@ -70,20 +70,17 @@ object Pulsios {
     private const val CRASH_LABEL = "Crash"
     private val CRASH_FLUSH_TIMEOUT = 2.seconds
 
-    /**
-     * The platform services that Pulsios uses: storage location, sharing, clipboard and remote transport.
-     * Reading it on Android before the app's `Context` is available throws. Not available in `pulsios-noop`.
-     */
-    val platform: InspectorPlatform by lazy { createInspectorPlatform() }
+    internal val platform: InspectorPlatform by lazy { createInspectorPlatform() }
 
     private val session: SessionRecord by lazy {
         platform.session(Uuid.random().toString(), Clock.System.now().toEpochMilliseconds())
     }
 
     /**
-     * The store that holds all recorded sessions. Read `store.snapshot` or collect `store.events` to observe what is recorded.
-     * Reading this property does not start Pulsios, so check [isStarted] first. Not available in `pulsios-noop`.
+     * The store that holds all recorded sessions, used by the other Pulsios modules. Reading it does not start Pulsios.
+     * Not available in `pulsios-noop`.
      */
+    @InternalPulsiosApi
     val store: InspectorStore by lazy {
         InspectorStore(
             fileSystem = platform.fileSystem,
@@ -97,9 +94,10 @@ object Pulsios {
     private val redactor = Redactor()
 
     /**
-     * The low level recording API, used by the client integrations. Prefer [log] and the capture helpers.
+     * The low level recording API, used by the client integrations. Apps use [log] and the capture helpers.
      * Reading this property does not start Pulsios. Not available in `pulsios-noop`.
      */
+    @InternalPulsiosApi
     val recorder: NetworkRecorder by lazy {
         NetworkRecorder(
             store = store,
@@ -107,11 +105,7 @@ object Pulsios {
         )
     }
 
-    /**
-     * Sends records to Pulse Pro on the local network. It is off until it is enabled here or in the inspector settings.
-     * Not available in `pulsios-noop`.
-     */
-    val remoteLogger: RemoteLogger by lazy {
+    internal val remoteLogger: RemoteLogger by lazy {
         RemoteLogger(
             store = store,
             session = session,
@@ -213,7 +207,7 @@ object Pulsios {
     /**
      * Records a log message. Starts Pulsios if needed, and does nothing if it cannot start.
      *
-     * When [throwable] is given, its stack trace is stored as the text of the entry and [message] is not stored.
+     * When [throwable] is given, the text of the entry is [message], a new line, and then its stack trace.
      * The text is cut at 200,000 characters and redacted.
      *
      * ```kotlin
@@ -229,7 +223,7 @@ object Pulsios {
      * @param label a group name, such as a feature or module, that can be filtered in the inspector.
      * @param message the text of the entry.
      * @param metadata extra key and value pairs. Sensitive names and values are redacted.
-     * @param throwable an error to attach. See above.
+     * @param throwable an error whose stack trace is added after [message].
      * @param callSite a `Throwable()` created where the message comes from, used to show the file, function and line.
      * Only needed in a logging wrapper.
      */
@@ -351,7 +345,7 @@ object Pulsios {
             LogRecord(
                 level = LogLevel.CRITICAL,
                 label = CRASH_LABEL,
-                text = throwable.toString(),
+                text = "",
                 throwable = throwable,
             ),
         )

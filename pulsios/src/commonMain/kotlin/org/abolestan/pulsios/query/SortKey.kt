@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query
 
-enum class SortKey {
+internal enum class SortKey {
     DATE,
     DURATION,
     REQUEST_SIZE,

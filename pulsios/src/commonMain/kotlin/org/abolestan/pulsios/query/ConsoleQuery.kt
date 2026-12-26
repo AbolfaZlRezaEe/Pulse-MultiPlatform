@@ -4,7 +4,7 @@ import org.abolestan.pulsios.query.filter.FilterEngine
 import org.abolestan.pulsios.model.InspectorEntry
 import org.abolestan.pulsios.store.InspectorSnapshot
 
-class ConsoleQuery(
+internal class ConsoleQuery(
     private val snapshot: InspectorSnapshot,
     private val scope: ConsoleScope,
     private val sortKey: SortKey,

@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.query
 
-enum class ConsoleMode {
+internal enum class ConsoleMode {
     ALL,
     LOGS,
     NETWORK,
