@@ -3,4 +3,4 @@ jdk:
 before_install:
   - ./scripts/install-android-sdk.sh
 install:
-  - ANDROID_HOME="$HOME/android-sdk" ./gradlew publishToMavenLocal --no-daemon
+  - ANDROID_HOME="$HOME/android-sdk" ANDROID_SDK_ROOT="$HOME/android-sdk" ./gradlew publishToMavenLocal --no-daemon
