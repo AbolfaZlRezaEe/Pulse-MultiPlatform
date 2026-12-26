@@ -9,6 +9,10 @@ kotlin {
     jvm()
 
     sourceSets {
+        jvmMain {
+            kotlin.srcDir("src/shared/kotlin")
+        }
+
         jvmMain.dependencies {
             api(project(":pulse"))
         }

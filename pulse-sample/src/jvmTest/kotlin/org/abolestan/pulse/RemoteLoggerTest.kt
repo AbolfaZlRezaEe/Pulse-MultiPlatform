@@ -32,6 +32,7 @@ import org.abolestan.pulse.remote.RemoteServer
 import org.abolestan.pulse.remote.RemoteSettingsStorage
 import org.abolestan.pulse.remote.RemoteTransport
 import org.abolestan.pulse.sample.SampleInspector
+import org.abolestan.pulse.sample.SampleTraffic
 import org.abolestan.pulse.ui.state.InspectorController
 import java.io.File
 import java.nio.file.Files
@@ -217,7 +218,7 @@ class RemoteLoggerTest {
         logger.connect(server, passcode)
         withTimeout(10.seconds) { logger.state.first { it.canOpenOnMac } }
         delay(1.seconds)
-        SampleInspector.fill(recorder)
+        SampleTraffic.fill(recorder)
         record(ByteArray(3_000_000) { (it % 90 + 33).toByte() })
         controller.store.awaitIdle()
         logger.open(controller.store.snapshot.first { it.tasks.size > 5 && it.messages.isNotEmpty() }.tasks.first())

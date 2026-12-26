@@ -22,3 +22,8 @@ include(":pulse-ui")
 include(":pulse")
 include(":pulse-noop")
 include(":pulse-sample")
+
+if (providers.environmentVariable("JITPACK").orNull != "true") {
+    include(":pulse-demo-android")
+    include(":pulse-demo-ios")
+}

@@ -12,7 +12,8 @@ object PulseSampleApp {
     fun main(args: Array<String>) {
         PulseDesktop.applicationName = APPLICATION_NAME
         Pulse.start()
-        SampleInspector.fill(Pulse.recorder)
+        SampleStreams.fill(Pulse.recorder)
+        SampleTraffic.fill(Pulse.recorder)
         application {
             PulseWindow(
                 isVisible = true,

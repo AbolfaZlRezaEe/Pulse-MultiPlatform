@@ -267,7 +267,7 @@ class ConsoleUiTest {
     fun `message details outcome should show source and metadata`() = inspector { controller ->
         val message = controller.store.snapshot.value.messages.first { it.label == "auth" }
         controller.open(InspectorRoute.MessageDetails(message.id))
-        onNodeWithText("SampleInspector.kt", substring = true).assertExists()
+        onNodeWithText("SampleTraffic.kt", substring = true).assertExists()
         onNodeWithText("Metadata").assertExists()
         onNodeWithText("screen").assertExists()
         shot("53_message_details")
