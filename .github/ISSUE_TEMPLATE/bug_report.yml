@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Pulsios does not work as expected
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove tokens, passwords and personal data from anything you paste, attach or screenshot.
+  - type: input
+    id: version
+    attributes:
+      label: Pulsios version
+      placeholder: 1.0.0 or a commit hash
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Platform
+      options:
+        - label: Android
+        - label: iOS
+        - label: macOS
+        - label: Windows
+        - label: Linux
+        - label: Pulsios Viewer
+  - type: dropdown
+    id: client
+    attributes:
+      label: How is traffic captured?
+      options:
+        - OkHttp (addPulsios)
+        - Ktor plugin
+        - URLSession
+        - Logs only
+        - Not related to capture
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS and device, Kotlin, Ktor or OkHttp versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or stack trace
+      render: shell
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
