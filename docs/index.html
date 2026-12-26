@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pulse Multiplatform: network inspector for Kotlin Multiplatform</title>
   <meta name="description" content="An in-app network and log inspector for Android, iOS and JVM desktop. An independent port of kean/Pulse.">
+  <meta property="og:title" content="Pulse Multiplatform">
+  <meta property="og:image" content="https://abolfazlrezaee.github.io/Pulse-MultiPlatform/banners/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,6 +27,7 @@
   </header>
 
   <main class="wrap">
+    <img class="banner hero" src="banners/hero.jpg" width="1600" height="900" alt="Pulse Multiplatform running on macOS, iOS and Android">
     <section id="what">
       <h2>What it is</h2>
       <p>You add it to your app and read your own traffic inside the app. It shows requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and log messages, with search and filters. It exports plain text, HTML, PDF, cURL, HAR and Pulse archives. It is not a network proxy.</p>
@@ -61,47 +65,22 @@
 
     <section id="screenshots">
       <h2>Screenshots</h2>
-      <p>Each image is the running app with fake sample data.</p>
+      <p>Each banner frames the running app with fake sample data.</p>
       <h3 id="android">Android</h3>
       <p class="note">Android emulator, pulse-demo-android.</p>
-      <div class="shots">
-        <figure><a href="screenshots/android/console.png"><img src="screenshots/android/console.png" alt="Console on Android" loading="lazy"></a><figcaption>Console</figcaption></figure>
-        <figure><a href="screenshots/android/details.png"><img src="screenshots/android/details.png" alt="Request details on Android" loading="lazy"></a><figcaption>Request details</figcaption></figure>
-        <figure><a href="screenshots/android/metrics.png"><img src="screenshots/android/metrics.png" alt="Metrics on Android" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
-        <figure><a href="screenshots/android/filters.png"><img src="screenshots/android/filters.png" alt="Filters on Android" loading="lazy"></a><figcaption>Filters</figcaption></figure>
-      </div>
+      <a href="banners/android.jpg"><img class="banner" src="banners/android.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Android" loading="lazy"></a>
       <h3 id="ios">iOS</h3>
       <p class="note">iOS simulator, pulse-demo-ios.</p>
-      <div class="shots">
-        <figure><a href="screenshots/ios/console.png"><img src="screenshots/ios/console.png" alt="Console on iOS" loading="lazy"></a><figcaption>Console</figcaption></figure>
-        <figure><a href="screenshots/ios/details.png"><img src="screenshots/ios/details.png" alt="Request details on iOS" loading="lazy"></a><figcaption>Request details</figcaption></figure>
-        <figure><a href="screenshots/ios/metrics.png"><img src="screenshots/ios/metrics.png" alt="Metrics on iOS" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
-        <figure><a href="screenshots/ios/filters.png"><img src="screenshots/ios/filters.png" alt="Filters on iOS" loading="lazy"></a><figcaption>Filters</figcaption></figure>
-      </div>
+      <a href="banners/ios.jpg"><img class="banner" src="banners/ios.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on iOS" loading="lazy"></a>
       <h3 id="macos">macOS</h3>
       <p class="note">Desktop JVM, pulse-sample window.</p>
-      <div class="shots">
-        <figure><a href="screenshots/macos/console.png"><img src="screenshots/macos/console.png" alt="Console on macOS" loading="lazy"></a><figcaption>Console</figcaption></figure>
-        <figure><a href="screenshots/macos/details.png"><img src="screenshots/macos/details.png" alt="Request details on macOS" loading="lazy"></a><figcaption>Request details</figcaption></figure>
-        <figure><a href="screenshots/macos/metrics.png"><img src="screenshots/macos/metrics.png" alt="Metrics on macOS" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
-        <figure><a href="screenshots/macos/filters.png"><img src="screenshots/macos/filters.png" alt="Filters on macOS" loading="lazy"></a><figcaption>Filters</figcaption></figure>
-      </div>
+      <a href="banners/macos.jpg"><img class="banner" src="banners/macos.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on macOS" loading="lazy"></a>
       <h3 id="linux">Linux</h3>
       <p class="note">Ubuntu (arm64 virtual machine), pulse-sample window.</p>
-      <div class="shots">
-        <figure><a href="screenshots/linux/console.png"><img src="screenshots/linux/console.png" alt="Console on Linux" loading="lazy"></a><figcaption>Console</figcaption></figure>
-        <figure><a href="screenshots/linux/details.png"><img src="screenshots/linux/details.png" alt="Request details on Linux" loading="lazy"></a><figcaption>Request details</figcaption></figure>
-        <figure><a href="screenshots/linux/metrics.png"><img src="screenshots/linux/metrics.png" alt="Metrics on Linux" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
-        <figure><a href="screenshots/linux/filters.png"><img src="screenshots/linux/filters.png" alt="Filters on Linux" loading="lazy"></a><figcaption>Filters</figcaption></figure>
-      </div>
+      <a href="banners/linux.jpg"><img class="banner" src="banners/linux.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Linux" loading="lazy"></a>
       <h3 id="windows">Windows</h3>
       <p class="note">Windows, pulse-sample window.</p>
-      <div class="shots">
-        <figure><a href="screenshots/windows/console.png"><img src="screenshots/windows/console.png" alt="Console on Windows" loading="lazy"></a><figcaption>Console</figcaption></figure>
-        <figure><a href="screenshots/windows/details.png"><img src="screenshots/windows/details.png" alt="Request details on Windows" loading="lazy"></a><figcaption>Request details</figcaption></figure>
-        <figure><a href="screenshots/windows/metrics.png"><img src="screenshots/windows/metrics.png" alt="Metrics on Windows" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
-        <figure><a href="screenshots/windows/filters.png"><img src="screenshots/windows/filters.png" alt="Filters on Windows" loading="lazy"></a><figcaption>Filters</figcaption></figure>
-      </div>
+      <a href="banners/windows.jpg"><img class="banner" src="banners/windows.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Windows" loading="lazy"></a>
     </section>
 
     <section id="compare">

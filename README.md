@@ -1,5 +1,9 @@
 # Pulse Multiplatform
 
+<img src="docs/banners/hero.jpg" alt="Pulse Multiplatform">
+
+**[Website](https://abolfazlrezaee.github.io/Pulse-MultiPlatform/)** · **[Screenshots](SCREENSHOTS.md)**
+
 An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulse archive) and remote logging to Pulse Pro.
 
 It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by Alexander Grebenyuk. See `LICENSE-Pulse.txt`. The LZFSE/LZVN compression follows the format of Apple's `lzfse`; see `LICENSE-lzfse.txt`.
