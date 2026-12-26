@@ -1,127 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pulse Multiplatform: network inspector for Kotlin Multiplatform</title>
-  <meta name="description" content="An in-app network and log inspector for Android, iOS and JVM desktop. An independent port of kean/Pulse.">
-  <meta property="og:title" content="Pulse Multiplatform">
-  <meta property="og:image" content="https://abolfazlrezaee.github.io/Pulse-MultiPlatform/banners/hero.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Multiplatform: in app network inspector for Kotlin</title>
+<meta name="description" content="Read requests, responses, streams and logs inside your Kotlin app on Android, iOS, macOS, Linux and Windows. Free and open source.">
+<meta property="og:title" content="Pulse Multiplatform">
+<meta property="og:description" content="A network and log inspector that lives inside your Kotlin app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abolfazlrezaee.github.io/Pulse-MultiPlatform/">
+<meta property="og:image" content="https://abolfazlrezaee.github.io/Pulse-MultiPlatform/banners/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Pulse a network proxy?", "acceptedAnswer": {"@type": "Answer", "text": "No. It records traffic from inside your app, so you need no certificates and no second machine."}}, {"@type": "Question", "name": "Does my data leave the device?", "acceptedAnswer": {"@type": "Answer", "text": "Recordings stay on the device. They only leave when you export them or turn on remote logging."}}, {"@type": "Question", "name": "Will it end up in my release build?", "acceptedAnswer": {"@type": "Answer", "text": "Not if you use pulse-noop for release. It has the same API and does nothing. Never put both on one classpath."}}, {"@type": "Question", "name": "Does it capture iOS traffic by itself?", "acceptedAnswer": {"@type": "Answer", "text": "No. On iOS you report requests and streams through IosNetworkCapture. The README shows how."}}, {"@type": "Question", "name": "Which versions are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Android from API 24, desktop on Java 17 or newer, and iOS on arm64 devices and arm64 simulators."}}, {"@type": "Question", "name": "Can I hide my own sensitive values?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Set Pulse.redactionRules when your app starts. Anything recorded before that uses the built in rules."}}, {"@type": "Question", "name": "Is this the official Pulse?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is an independent port of Pulse by Alexander Grebenyuk and is not affiliated with or endorsed by the author. For Apple only Swift apps, use the original."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. It is open source under the MIT license."}}]}</script>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <h1>Pulse Multiplatform</h1>
-      <p class="lead">An in-app network and log inspector for Kotlin Multiplatform apps on Android, iOS, macOS, Linux and Windows.</p>
-      <p class="note">An independent port of <a href="https://github.com/kean/Pulse">Pulse</a> by Alexander Grebenyuk. It is not affiliated with or endorsed by the original project or its author.</p>
-      <nav>
-        <a href="#what">What it is</a>
-        <a href="#install">Install</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#compare">Comparison</a>
-        <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform">GitHub</a>
-      </nav>
-    </div>
-  </header>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<nav class="pill" aria-label="Main">
+<a class="brand" href="#main" aria-current="page"><img src="favicon.svg" alt="" width="24" height="24">Pulse</a>
+<div class="links"><a href="#platforms">Platforms</a><a href="#features">Features</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform">GitHub</a></div>
+<a class="btn small" href="#install">Install</a>
+<button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="overlay"><i></i><i></i></button>
+</nav>
+<div class="overlay" id="overlay"><a href="#platforms">Platforms</a><a href="#features">Features</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform">GitHub</a></div>
+</header>
+<main id="main">
+<section class="hero wrap">
+<h1 class="reveal">See every request <br>inside your Kotlin app</h1>
+<p class="lead reveal">A network and log inspector for Android, iOS, macOS, <br>Linux and Windows. Read your traffic right on the device.</p>
+<div class="reveal"><a class="btn" href="#install">Install from JitPack</a></div>
+<p class="muted small reveal">Free and open source. MIT license.</p>
+<div class="stage reveal">
+<div class="window back"><img src="screenshots/macos/console.png" alt="Pulse console on macOS"></div>
+<div class="phone left"><img src="screenshots/ios/details.png" alt="Request details on iOS"></div>
+<div class="phone right"><img src="screenshots/android/metrics.png" alt="Request timing on Android"></div>
+</div>
+</section>
+<section class="wrap" id="platforms">
+<h2 class="reveal">One inspector on five platforms</h2>
+<p class="muted center reveal">Real captures of the running app with fake sample data.</p>
+<div class="tabs reveal" role="tablist" aria-label="Platform"><button role="tab" id="tab-android" aria-controls="panel-android" aria-selected="true" tabindex="0"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,148a12,12,0,1,1-12-12A12,12,0,0,1,176,148ZM92,136a12,12,0,1,0,12,12A12,12,0,0,0,92,136Zm148,24v24a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V161.13A113.38,113.38,0,0,1,51.4,78.72L26.34,53.66A8,8,0,0,1,37.66,42.34L63.82,68.5a111.43,111.43,0,0,1,128.55-.19l26-26a8,8,0,0,1,11.32,11.32L204.82,78.5c.75.71,1.5,1.43,2.24,2.17A111.25,111.25,0,0,1,240,160Zm-16,0a96,96,0,0,0-96-96h-.34C74.91,64.18,32,107.75,32,161.13V184H224Z"/></svg>Android</button><button role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg>iOS</button><button role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"/></svg>macOS</button><button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229,214.25A8,8,0,0,1,217.76,213C216.39,211.27,184,169.86,184,88A56,56,0,0,0,72,88c0,81.86-32.37,123.27-33.75,125a8,8,0,0,1-12.51-10c.15-.2,7.69-9.9,15.13-28.74C47.77,156.8,56,127.64,56,88a72,72,0,0,1,144,0c0,39.64,8.23,68.8,15.13,86.28,7.48,18.94,15.06,28.64,15.14,28.74A8,8,0,0,1,229,214.25ZM100,88a12,12,0,1,0,12,12A12,12,0,0,0,100,88Zm68,12a12,12,0,1,0-12,12A12,12,0,0,0,168,100ZM99.58,128.84a8,8,0,0,0-7.15,14.31l32,16a7.94,7.94,0,0,0,7.15,0l32-16a8,8,0,0,0-7.16-14.31L128,143.05ZM128,176a54.07,54.07,0,0,0-47,28.11,8,8,0,1,0,14,7.78,37.35,37.35,0,0,1,66,0,8,8,0,0,0,14-7.78A54.07,54.07,0,0,0,128,176Z"/></svg>Linux</button><button role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,136H128a8,8,0,0,0-8,8v57.45a8,8,0,0,0,6.57,7.88l80,14.54A7.61,7.61,0,0,0,208,224a8,8,0,0,0,8-8V144A8,8,0,0,0,208,136Zm-8,70.41-64-11.63V152h64ZM96,136H32a8,8,0,0,0-8,8v40a8,8,0,0,0,6.57,7.87l64,11.64a8.54,8.54,0,0,0,1.43.13,8,8,0,0,0,8-8V144A8,8,0,0,0,96,136Zm-8,50.05-48-8.73V152H88ZM213.13,33.86a8,8,0,0,0-6.56-1.73l-80,14.55A8,8,0,0,0,120,54.55V112a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V40A8,8,0,0,0,213.13,33.86ZM200,104H136V61.22l64-11.63ZM101.13,54.22a8,8,0,0,0-6.56-1.73l-64,11.64A8,8,0,0,0,24,72v40a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V60.36A8,8,0,0,0,101.13,54.22ZM88,104H40V78.68L88,70Z"/></svg>Windows</button></div>
+<div role="tabpanel" id="panel-android" aria-labelledby="tab-android" class="panel active"><p class="muted center">Android emulator running the demo app. OkHttp traffic is recorded with one call.</p><div class="grid four"><figure><div class="phone "><img src="screenshots/android/console.png" alt="Console on Android" loading="lazy"></div><figcaption>Console</figcaption></figure><figure><div class="phone "><img src="screenshots/android/details.png" alt="Request details on Android" loading="lazy"></div><figcaption>Request details</figcaption></figure><figure><div class="phone "><img src="screenshots/android/metrics.png" alt="Metrics on Android" loading="lazy"></div><figcaption>Metrics</figcaption></figure><figure><div class="phone "><img src="screenshots/android/filters.png" alt="Filters on Android" loading="lazy"></div><figcaption>Filters</figcaption></figure></div></div><div role="tabpanel" id="panel-ios" aria-labelledby="tab-ios" class="panel"><p class="muted center">iOS simulator running the demo app. You report requests through IosNetworkCapture.</p><div class="grid four"><figure><div class="phone "><img src="screenshots/ios/console.png" alt="Console on iOS" loading="lazy"></div><figcaption>Console</figcaption></figure><figure><div class="phone "><img src="screenshots/ios/details.png" alt="Request details on iOS" loading="lazy"></div><figcaption>Request details</figcaption></figure><figure><div class="phone "><img src="screenshots/ios/metrics.png" alt="Metrics on iOS" loading="lazy"></div><figcaption>Metrics</figcaption></figure><figure><div class="phone "><img src="screenshots/ios/filters.png" alt="Filters on iOS" loading="lazy"></div><figcaption>Filters</figcaption></figure></div></div><div role="tabpanel" id="panel-macos" aria-labelledby="tab-macos" class="panel"><p class="muted center">A desktop window next to your app, with OkHttp capture.</p><div class="grid four"><figure><div class="window "><img src="screenshots/macos/console.png" alt="Console on macOS" loading="lazy"></div><figcaption>Console</figcaption></figure><figure><div class="window "><img src="screenshots/macos/details.png" alt="Request details on macOS" loading="lazy"></div><figcaption>Request details</figcaption></figure><figure><div class="window "><img src="screenshots/macos/metrics.png" alt="Metrics on macOS" loading="lazy"></div><figcaption>Metrics</figcaption></figure><figure><div class="window "><img src="screenshots/macos/filters.png" alt="Filters on macOS" loading="lazy"></div><figcaption>Filters</figcaption></figure></div></div><div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" class="panel"><p class="muted center">The same window on an Ubuntu virtual machine.</p><div class="grid four"><figure><div class="window "><img src="screenshots/linux/console.png" alt="Console on Linux" loading="lazy"></div><figcaption>Console</figcaption></figure><figure><div class="window "><img src="screenshots/linux/details.png" alt="Request details on Linux" loading="lazy"></div><figcaption>Request details</figcaption></figure><figure><div class="window "><img src="screenshots/linux/metrics.png" alt="Metrics on Linux" loading="lazy"></div><figcaption>Metrics</figcaption></figure><figure><div class="window "><img src="screenshots/linux/filters.png" alt="Filters on Linux" loading="lazy"></div><figcaption>Filters</figcaption></figure></div></div><div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" class="panel"><p class="muted center">The same window on Windows.</p><div class="grid four"><figure><div class="window "><img src="screenshots/windows/console.png" alt="Console on Windows" loading="lazy"></div><figcaption>Console</figcaption></figure><figure><div class="window "><img src="screenshots/windows/details.png" alt="Request details on Windows" loading="lazy"></div><figcaption>Request details</figcaption></figure><figure><div class="window "><img src="screenshots/windows/metrics.png" alt="Metrics on Windows" loading="lazy"></div><figcaption>Metrics</figcaption></figure><figure><div class="window "><img src="screenshots/windows/filters.png" alt="Filters on Windows" loading="lazy"></div><figcaption>Filters</figcaption></figure></div></div>
+</section>
+<section class="tagline wrap"><p><span class="w">Stop</span> <span class="w">guessing</span> <span class="w">what</span> <span class="w">your</span> <span class="w">app</span> <span class="w">sent.</span> <span class="w">Open</span> <span class="w">it,</span> <span class="w">tap</span> <span class="w">the</span> <span class="w">request,</span> <span class="w">and</span> <span class="w">read</span> <span class="w">the</span> <span class="w">answer.</span></p></section>
+<section class="wrap" id="features">
+<h2 class="reveal">Find the bug where it happens</h2>
+<div class="grid three"><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"/></svg><h3>Read the whole exchange</h3><p>Headers, bodies, cookies and timing for every request, next to your log messages.</p></article><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/></svg><h3>Follow live streams</h3><p>Watch WebSocket messages and server sent events one at a time. Socket.IO and MQTT can be recorded too.</p></article><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><h3>Find the failing call</h3><p>Search and filter by status code, duration, size, host, method and more.</p></article><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></svg><h3>Hand it to a teammate</h3><p>Export as text, HTML, PDF, cURL, HAR or a Pulse archive.</p></article><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg><h3>Keep secrets hidden</h3><p>Tokens, passwords and emails are masked. Add your own header names, fields and patterns.</p></article><article class="card reveal"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm73.71,7.14a80,80,0,0,1-14.08,22.2,8,8,0,0,1-11.92-10.67,63.95,63.95,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67,80.08,80.08,0,0,1,14.08,84.47ZM69,103.09a64,64,0,0,0,11.26,67.58,8,8,0,0,1-11.92,10.67,79.93,79.93,0,0,1,0-106.67A8,8,0,1,1,80.29,85.34,63.77,63.77,0,0,0,69,103.09ZM248,128a119.58,119.58,0,0,1-34.29,84,8,8,0,1,1-11.42-11.2,103.9,103.9,0,0,0,0-145.56A8,8,0,1,1,213.71,44,119.58,119.58,0,0,1,248,128ZM53.71,200.78A8,8,0,1,1,42.29,212a119.87,119.87,0,0,1,0-168,8,8,0,1,1,11.42,11.2,103.9,103.9,0,0,0,0,145.56Z"/></svg><h3>View it on your Mac</h3><p>Send logs over your local network to Pulse Pro, the original author’s Mac app.</p></article></div>
+</section>
+<section class="wrap" id="install">
+<h2 class="reveal">Running in three steps</h2>
+<ol class="steps"><li class="step reveal"><div><span class="num">1</span><h3>Add the repository</h3><p>Pulse is published through JitPack.</p></div><div class="code"><div class="codebar"><span>settings.gradle.kts</span><button class="copy" type="button"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg><span>Copy</span></button></div><pre><code>maven("https://jitpack.io")</code></pre></div></li><li class="step reveal"><div><span class="num">2</span><h3>Add the library</h3><p>The full inspector goes into debug builds. Release builds get an empty twin with the same API.</p></div><div class="code"><div class="codebar"><span>build.gradle.kts</span><button class="copy" type="button"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg><span>Copy</span></button></div><pre><code>val pulse = "com.github.AbolfaZlRezaEe.Pulse-MultiPlatform"
 
-  <main class="wrap">
-    <img class="banner hero" src="banners/hero.jpg" width="1600" height="900" alt="Pulse Multiplatform running on macOS, iOS and Android">
-    <section id="what">
-      <h2>What it is</h2>
-      <p>You add it to your app and read your own traffic inside the app. It shows requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and log messages, with search and filters. It exports plain text, HTML, PDF, cURL, HAR and Pulse archives. It is not a network proxy.</p>
-      <table>
-        <thead><tr><th>Platform</th><th>Target</th><th>How traffic is recorded</th></tr></thead>
-        <tbody>
-          <tr><td>Android</td><td>minSdk 24</td><td>OkHttp, with one <code>addPulse()</code> call</td></tr>
-          <tr><td>macOS, Linux, Windows</td><td>JVM desktop, Java 17 or newer</td><td>OkHttp, with one <code>addPulse()</code> call</td></tr>
-          <tr><td>iOS</td><td><code>iosArm64</code>, <code>iosSimulatorArm64</code></td><td>You report requests through <code>IosNetworkCapture</code></td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="install">
-      <h2>Install</h2>
-      <p>The library is published through JitPack.</p>
-<pre><code>dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        maven("https://jitpack.io")
-    }
-}</code></pre>
-      <p>Use <code>pulse</code> in debug builds and the empty <code>pulse-noop</code> in release builds. Never put both on one classpath.</p>
-<pre><code>dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.1.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.1.0")
-}</code></pre>
-      <p>Then record an OkHttp client:</p>
-<pre><code>val client = OkHttpClient.Builder()
+debugImplementation("$pulse:pulse:1.1.0")
+releaseImplementation("$pulse:pulse-noop:1.1.0")</code></pre></div></li><li class="step reveal"><div><span class="num">3</span><h3>Record your client</h3><p>On Android and desktop one call records OkHttp, including Ktor on the OkHttp engine.</p></div><div class="code"><div class="codebar"><span>Kotlin</span><button class="copy" type="button"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg><span>Copy</span></button></div><pre><code>val client = OkHttpClient.Builder()
     .addPulse()
-    .build()</code></pre>
-      <p>Setup for desktop, iOS and shared Kotlin modules is in the <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform#readme">README</a>.</p>
-    </section>
-
-    <section id="screenshots">
-      <h2>Screenshots</h2>
-      <p>Each banner frames the running app with fake sample data.</p>
-      <h3 id="android">Android</h3>
-      <p class="note">Android emulator, pulse-demo-android.</p>
-      <a href="banners/android.jpg"><img class="banner" src="banners/android.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Android" loading="lazy"></a>
-      <h3 id="ios">iOS</h3>
-      <p class="note">iOS simulator, pulse-demo-ios.</p>
-      <a href="banners/ios.jpg"><img class="banner" src="banners/ios.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on iOS" loading="lazy"></a>
-      <h3 id="macos">macOS</h3>
-      <p class="note">Desktop JVM, pulse-sample window.</p>
-      <a href="banners/macos.jpg"><img class="banner" src="banners/macos.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on macOS" loading="lazy"></a>
-      <h3 id="linux">Linux</h3>
-      <p class="note">Ubuntu (arm64 virtual machine), pulse-sample window.</p>
-      <a href="banners/linux.jpg"><img class="banner" src="banners/linux.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Linux" loading="lazy"></a>
-      <h3 id="windows">Windows</h3>
-      <p class="note">Windows, pulse-sample window.</p>
-      <a href="banners/windows.jpg"><img class="banner" src="banners/windows.jpg" width="1600" height="900" alt="Pulse console, request details, metrics and filters on Windows" loading="lazy"></a>
-    </section>
-
-    <section id="compare">
-      <h2>Compared with the original Pulse</h2>
-      <p>The original is a mature logging framework for Apple platforms. If you build only for Apple platforms in Swift, use the original. This port is for Kotlin apps that also need Android or desktop.</p>
-      <p class="note">Checked in December 2026 against the source of kean/Pulse (latest release 5.2.3, main branch) and of this repository (1.1.0).</p>
-
-      <h3>What this port adds</h3>
-      <ul>
-        <li>Android support (minSdk 24), with a notification of recent requests and a launcher shortcut.</li>
-        <li>A JVM desktop inspector for Linux and Windows, as well as macOS.</li>
-        <li>Automatic capture for OkHttp clients, including Ktor on the OkHttp engine, on Android and desktop.</li>
-        <li>The individual messages of WebSocket connections and the events of SSE responses, captured from OkHttp.</li>
-        <li>Socket.IO packets decoded from captured WebSocket messages.</li>
-        <li>A recording API for Socket.IO and MQTT clients that do not use OkHttp. MQTT is recorded only through this API.</li>
-        <li>One Compose Multiplatform interface and one Kotlin API across all these platforms.</li>
-      </ul>
-
-      <h3>What the original has and this port does not</h3>
-      <ul>
-        <li>Automatic capture of <code>URLSession</code> traffic (<code>URLSessionProxy</code> and the <code>PulseProxy</code> swizzling module). On iOS this port records only what you report to it.</li>
-        <li>Response mocking driven from Pulse Pro.</li>
-        <li>watchOS, tvOS and visionOS.</li>
-        <li>A native SwiftUI interface. This port draws its interface with Compose Multiplatform, on iOS too.</li>
-        <li>Use from a Swift-only app, including a native macOS app. This port needs a Kotlin framework on iOS and a JVM on macOS.</li>
-        <li>A SwiftLog backend (<code>PulseLogHandler</code>).</li>
-        <li>Intel iOS simulators are not a target of this port.</li>
-      </ul>
-
-      <h3>Shared, or separate</h3>
-      <ul>
-        <li>Both export plain text, HTML, PDF, cURL and HAR.</li>
-        <li><a href="https://pulselogger.com">Pulse Pro</a> is the original author's separate macOS app. It is not part of this port. This port implements remote logging for it, without mocking.</li>
-      </ul>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <p>MIT license. The original Pulse is also MIT licensed. See <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform/blob/main/LICENSE-Pulse.txt">LICENSE-Pulse.txt</a>.</p>
-    </div>
-  </footer>
+    .build()</code></pre></div></li></ol>
+<p class="muted center reveal">Desktop, iOS and shared module setup is in the <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform#readme">README</a>.</p>
+</section>
+<section class="wrap" id="compare">
+<h2 class="reveal">Compared with the original Pulse</h2>
+<p class="muted center reveal">The original is a mature framework for Apple platforms. <br>This port is for Kotlin apps that also need Android or desktop.</p>
+<div class="grid two">
+<article class="card reveal"><h3>What this port adds</h3><ul class="checks adds"><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>Android, with a notification of recent requests</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>Inspector windows for Linux, Windows and macOS</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>Automatic OkHttp capture on Android and desktop</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>WebSocket messages and server sent events from OkHttp</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>Recording APIs for Socket.IO and MQTT</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>One Kotlin API and one Compose interface everywhere</span></li></ul></article>
+<article class="card reveal"><h3>What only the original has</h3><ul class="checks"><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>Automatic URLSession capture. On iOS you report requests yourself</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>Response mocking from Pulse Pro</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>watchOS, tvOS, visionOS and Intel iOS simulators</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>A native SwiftUI interface</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>Use from a Swift only app</span></li><li><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></svg><span>A SwiftLog backend</span></li></ul></article>
+</div>
+<p class="muted small center reveal">Both export text, HTML, PDF, cURL and HAR. Checked in December 2026 against <a href="https://github.com/kean/Pulse">kean/Pulse</a> 5.2.3.</p>
+</section>
+<section class="wrap narrow" id="faq">
+<h2 class="reveal">Questions</h2>
+<details class="reveal"><summary><span>Is Pulse a network proxy?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>No. It records traffic from inside your app, so you need no certificates and no second machine.</p></details><details class="reveal"><summary><span>Does my data leave the device?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Recordings stay on the device. They only leave when you export them or turn on remote logging.</p></details><details class="reveal"><summary><span>Will it end up in my release build?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Not if you use pulse-noop for release. It has the same API and does nothing. Never put both on one classpath.</p></details><details class="reveal"><summary><span>Does it capture iOS traffic by itself?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>No. On iOS you report requests and streams through IosNetworkCapture. The README shows how.</p></details><details class="reveal"><summary><span>Which versions are supported?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Android from API 24, desktop on Java 17 or newer, and iOS on arm64 devices and arm64 simulators.</p></details><details class="reveal"><summary><span>Can I hide my own sensitive values?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Yes. Set Pulse.redactionRules when your app starts. Anything recorded before that uses the built in rules.</p></details><details class="reveal"><summary><span>Is this the official Pulse?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>No. It is an independent port of Pulse by Alexander Grebenyuk and is not affiliated with or endorsed by the author. For Apple only Swift apps, use the original.</p></details><details class="reveal"><summary><span>What does it cost?</span><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Nothing. It is open source under the MIT license.</p></details>
+</section>
+<section class="wrap">
+<div class="final card reveal">
+<h2>Open your app. <br>Read your traffic.</h2>
+<p class="muted">Free, open source and ready in three steps.</p>
+<a class="btn" href="#install">Install from JitPack</a>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<p>MIT <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform/blob/main/LICENSE">license</a>. Port of <a href="https://github.com/kean/Pulse">Pulse</a> by Alexander Grebenyuk (<a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform/blob/main/LICENSE-Pulse.txt">original license</a>). Not affiliated with the original project.</p>
+<p>This page sets no cookies and loads nothing from third parties.</p>
+</footer>
+<script src="app.js" defer></script>
 </body>
 </html>
