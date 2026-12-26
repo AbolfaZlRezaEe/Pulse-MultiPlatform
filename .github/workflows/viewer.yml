@@ -1,0 +1,60 @@
+name: Viewer installers
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos-arm64, os: macos-latest, task: packageDmg, format: dmg }
+          - { name: macos-x64, os: macos-15-intel, task: packageDmg, format: dmg }
+          - { name: windows-x64, os: windows-latest, task: packageMsi, format: msi }
+          - { name: linux-x64, os: ubuntu-latest, task: packageDeb, format: deb }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build installer
+        run: |
+          version=1.0.0
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then version="$GITHUB_REF_NAME"; fi
+          ./gradlew :pulsios-viewer:${{ matrix.task }} -PviewerVersion="$version"
+          mkdir installers
+          cp pulsios-viewer/build/compose/binaries/main/${{ matrix.format }}/*.${{ matrix.format }} "installers/pulsios-viewer-$version-${{ matrix.name }}.${{ matrix.format }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: installers/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

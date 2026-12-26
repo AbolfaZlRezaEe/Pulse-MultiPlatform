@@ -29,7 +29,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Pulsios Viewer"
-            packageVersion = "1.0.0"
+            packageVersion = providers.gradleProperty("viewerVersion").getOrElse("1.0.0")
             vendor = "Pulsios"
             description = "Desktop viewer for the Pulsios network inspector"
             modules("java.sql", "java.management", "jdk.unsupported", "jdk.crypto.ec")
