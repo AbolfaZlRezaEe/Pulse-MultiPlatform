@@ -62,7 +62,8 @@ class OkHttpRecorder(
             isUpload -> TaskType.UPLOAD
             else -> TaskType.DATA
         }
-        val id = recorder.start(record(request), taskType)
+        val id = CaptureClaims.take(request.method, request.url.toString())
+            ?: recorder.start(record(request), taskType)
         val requestBody = request.body
             ?.takeUnless { it.isDuplex() }
             ?.let { CapturedRequestBody(it, recorder.bodySizeLimit) }

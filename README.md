@@ -31,22 +31,25 @@ dependencyResolutionManagement {
 }
 ```
 
-Modules: `pulse`, `pulse-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`, `pulse-sample`. Most apps need only `pulse`, or `pulse-noop` for release builds.
+Modules: `pulse`, `pulse-noop`, `pulse-ktor`, `pulse-ktor-noop`, `pulse-core`, `pulse-capture`, `pulse-remote`, `pulse-ui`, `pulse-sample`. Most apps need only `pulse`, or `pulse-noop` for release builds. Add `pulse-ktor`, or `pulse-ktor-noop` for release builds, to record Ktor clients. `pulse` and `pulse-noop` do not depend on Ktor.
 
 ```
-com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.1.0
+com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:<module>:1.0.0
 ```
 
 ### Debug and release
 
-`pulse-noop` has the same entry points and does nothing. Never put both on one classpath.
+`pulse-noop` and `pulse-ktor-noop` have the same entry points and do nothing. Never put a module and its `noop` on one classpath.
 
 Android app:
 
 ```kotlin
 dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.1.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.1.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.0.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.0.0")
+
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-ktor:1.0.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-ktor-noop:1.0.0")
 }
 ```
 
@@ -58,13 +61,13 @@ val pulse = if (providers.gradleProperty("pulse").orNull == "true") "pulse" else
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.1.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
         }
     }
 }
 ```
 
-`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `Pulse.log` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
+`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `PulseKtor`, `IosUrlSessionCapture`, `Pulse.log` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
 
 ## Usage
 
@@ -106,19 +109,7 @@ Pulse.redactionRules = RedactionRules(
 
 Pulse starts by itself and adds a notification and a launcher shortcut.
 
-```kotlin
-val client = OkHttpClient.Builder()
-    .addPulse()
-    .build()
-```
-
-With Ktor, pass that client to the OkHttp engine:
-
-```kotlin
-HttpClient(OkHttp) {
-    engine { preconfigured = client }
-}
-```
+Record your HTTP client as shown in [Capture](#capture).
 
 ### Desktop
 
@@ -134,7 +125,7 @@ fun main() {
 }
 ```
 
-Set `PulseDesktop.applicationName` or `PulseDesktop.directory` before `Pulse.start()`. The default storage is `~/Library/Caches/<name>/pulse` on macOS, `$XDG_CACHE_HOME/<name>/pulse` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulse` on Windows. Use `addPulse()` on your OkHttp client as on Android.
+Set `PulseDesktop.applicationName` or `PulseDesktop.directory` before `Pulse.start()`. The default storage is `~/Library/Caches/<name>/pulse` on macOS, `$XDG_CACHE_HOME/<name>/pulse` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulse` on Windows. Record your HTTP client as shown in [Capture](#capture).
 
 ### iOS
 
@@ -146,14 +137,14 @@ val pulseModules = if (pulse == "pulse") listOf("pulse", "pulse-core", "pulse-ca
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
         pulseModules.forEach { module ->
-            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.1.0")
+            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
         }
     }
 }
 
 sourceSets.commonMain.dependencies {
     pulseModules.forEach { module ->
-        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.1.0")
+        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
     }
 }
 ```
@@ -179,7 +170,84 @@ struct PulseView: UIViewControllerRepresentable {
 }
 ```
 
-Report `URLSession` traffic through `IosNetworkCapture`:
+Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to `Info.plist` for remote logging.
+
+## Capture
+
+| Your client | Attach with | Platforms |
+|---|---|---|
+| OkHttp | `addPulse()` | Android, desktop |
+| Ktor, any engine | `install(PulseKtor)` | Android, desktop, iOS |
+| `URLSession`, or Ktor's Darwin engine | `IosUrlSessionCapture.install(configuration)` | iOS |
+
+Use any of them, or combine them: each request is still recorded once.
+
+### OkHttp
+
+```kotlin
+val client = OkHttpClient.Builder()
+    .addPulse()
+    .build()
+```
+
+This records timing, connection details and WebSocket frames.
+
+### Ktor
+
+```kotlin
+val client = HttpClient(engine) {
+    install(PulseKtor)
+}
+```
+
+It records requests, responses, headers, bodies, errors, cancellation, timing, server sent events and WebSocket frames. Every redirect and retry is its own entry. Bodies are streamed through, not buffered. A body over 8 MB is delivered as usual but not stored.
+
+On the OkHttp engine with `addPulse()`, and on the Darwin engine with `IosUrlSessionCapture`, the lower layer records the call, with its connection details, and the plugin stays out of the way. This is matched by method and URL, so a plain `URLSession` or OkHttp call to the same URL that starts in the same instant can take the other one's entry.
+
+Limits:
+
+- With `ContentEncoding` installed, the plugin stores gzip responses decoded. Other encodings are stored as received, and so is gzip when `addPulse()` records the call.
+- Connection details such as DNS and TLS are not available to a Ktor plugin.
+- Code that reads WebSocket frames with `select` and `onReceive` on a raw session is not recorded.
+
+### URLSession on iOS
+
+Attach before you create the session:
+
+```swift
+let configuration = URLSessionConfiguration.default
+IosUrlSessionCapture.shared.install(configuration: configuration)
+let session = URLSession(configuration: configuration)
+```
+
+With Ktor's Darwin engine:
+
+```kotlin
+HttpClient(Darwin) {
+    engine {
+        configureSession { IosUrlSessionCapture.install(this) }
+    }
+}
+```
+
+It works through an `NSURLProtocol`, which sends each request again on a session of its own. Know these limits:
+
+- **Authentication challenges are not passed to your session delegate.** Captured requests get the system's default handling, so certificate pinning, client certificates and delegate based Basic auth do not apply. Pass the same handler to `install` if you need them. It has the shape of Ktor's `ChallengeHandler`, so a `CertificatePinner` fits:
+
+```kotlin
+configureSession { IosUrlSessionCapture.install(this, certificatePinner) }
+```
+
+- The session that sends the requests copies the configuration you installed on last, and uses the last handler you passed. Sessions with different proxy, TLS or cookie settings share it.
+- Background sessions ignore custom protocols. WebSocket tasks are not captured; use the Ktor plugin or `IosNetworkCapture` for them.
+- `URLSession.shared` has no configuration to attach to.
+- A request body stream over 8 MB is sent with chunked transfer unless you set `Content-Length`, and cannot be sent again after an authentication challenge.
+- Responses are not stored in the outer session's cache.
+- When your delegate refuses a redirect, the redirect response is delivered with an empty body.
+
+### Manual reporting on iOS
+
+For anything else, report traffic through `IosNetworkCapture`:
 
 ```swift
 let id = IosNetworkCapture.shared.start(
@@ -190,7 +258,7 @@ let id = IosNetworkCapture.shared.start(
 )
 ```
 
-Finish it with `IosNetworkCapture.shared.complete(id:...)`. Use `eventStream(id:statusCode:headers:)` and `webSocket(id:url:)` for streams. Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to `Info.plist` for remote logging.
+Finish it with `IosNetworkCapture.shared.complete(id:...)`. Use `eventStream(id:statusCode:headers:)` and `webSocket(id:url:)` for streams. Do not also report a request that is captured automatically.
 
 ## Sample
 

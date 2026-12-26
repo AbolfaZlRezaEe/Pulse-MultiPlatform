@@ -1,6 +1,6 @@
 package org.abolestan.pulse.format
 
-internal fun percentDecode(value: String): String {
+fun percentDecode(value: String): String {
     if ('%' !in value && '+' !in value) return value
     val output = ByteArray(value.length * 4)
     var size = 0

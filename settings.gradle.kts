@@ -21,6 +21,8 @@ include(":pulse-remote")
 include(":pulse-ui")
 include(":pulse")
 include(":pulse-noop")
+include(":pulse-ktor")
+include(":pulse-ktor-noop")
 include(":pulse-sample")
 
 if (providers.environmentVariable("JITPACK").orNull != "true") {
