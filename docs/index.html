@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse Multiplatform: network inspector for Kotlin Multiplatform</title>
+  <meta name="description" content="An in-app network and log inspector for Android, iOS and JVM desktop. An independent port of kean/Pulse.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Pulse Multiplatform</h1>
+      <p class="lead">An in-app network and log inspector for Kotlin Multiplatform apps on Android, iOS, macOS, Linux and Windows.</p>
+      <p class="note">An independent port of <a href="https://github.com/kean/Pulse">Pulse</a> by Alexander Grebenyuk. It is not affiliated with or endorsed by the original project or its author.</p>
+      <nav>
+        <a href="#what">What it is</a>
+        <a href="#install">Install</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#compare">Comparison</a>
+        <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="what">
+      <h2>What it is</h2>
+      <p>You add it to your app and read your own traffic inside the app. It shows requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and log messages, with search and filters. It exports plain text, HTML, PDF, cURL, HAR and Pulse archives. It is not a network proxy.</p>
+      <table>
+        <thead><tr><th>Platform</th><th>Target</th><th>How traffic is recorded</th></tr></thead>
+        <tbody>
+          <tr><td>Android</td><td>minSdk 24</td><td>OkHttp, with one <code>addPulse()</code> call</td></tr>
+          <tr><td>macOS, Linux, Windows</td><td>JVM desktop, Java 17 or newer</td><td>OkHttp, with one <code>addPulse()</code> call</td></tr>
+          <tr><td>iOS</td><td><code>iosArm64</code>, <code>iosSimulatorArm64</code></td><td>You report requests through <code>IosNetworkCapture</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p>The library is published through JitPack.</p>
+<pre><code>dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}</code></pre>
+      <p>Use <code>pulse</code> in debug builds and the empty <code>pulse-noop</code> in release builds. Never put both on one classpath.</p>
+<pre><code>dependencies {
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse:1.0.0")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:pulse-noop:1.0.0")
+}</code></pre>
+      <p>Then record an OkHttp client:</p>
+<pre><code>val client = OkHttpClient.Builder()
+    .addPulse()
+    .build()</code></pre>
+      <p>Setup for desktop, iOS and shared Kotlin modules is in the <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform#readme">README</a>.</p>
+    </section>
+
+    <section id="screenshots">
+      <h2>Screenshots</h2>
+      <p>Each image is the running app with fake sample data.</p>
+      <h3 id="android">Android</h3>
+      <p class="note">Android emulator, pulse-demo-android.</p>
+      <div class="shots">
+        <figure><a href="screenshots/android/console.png"><img src="screenshots/android/console.png" alt="Console on Android" loading="lazy"></a><figcaption>Console</figcaption></figure>
+        <figure><a href="screenshots/android/details.png"><img src="screenshots/android/details.png" alt="Request details on Android" loading="lazy"></a><figcaption>Request details</figcaption></figure>
+        <figure><a href="screenshots/android/metrics.png"><img src="screenshots/android/metrics.png" alt="Metrics on Android" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
+        <figure><a href="screenshots/android/filters.png"><img src="screenshots/android/filters.png" alt="Filters on Android" loading="lazy"></a><figcaption>Filters</figcaption></figure>
+      </div>
+      <h3 id="ios">iOS</h3>
+      <p class="note">iOS simulator, pulse-demo-ios.</p>
+      <div class="shots">
+        <figure><a href="screenshots/ios/console.png"><img src="screenshots/ios/console.png" alt="Console on iOS" loading="lazy"></a><figcaption>Console</figcaption></figure>
+        <figure><a href="screenshots/ios/details.png"><img src="screenshots/ios/details.png" alt="Request details on iOS" loading="lazy"></a><figcaption>Request details</figcaption></figure>
+        <figure><a href="screenshots/ios/metrics.png"><img src="screenshots/ios/metrics.png" alt="Metrics on iOS" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
+        <figure><a href="screenshots/ios/filters.png"><img src="screenshots/ios/filters.png" alt="Filters on iOS" loading="lazy"></a><figcaption>Filters</figcaption></figure>
+      </div>
+      <h3 id="macos">macOS</h3>
+      <p class="note">Desktop JVM, pulse-sample window.</p>
+      <div class="shots">
+        <figure><a href="screenshots/macos/console.png"><img src="screenshots/macos/console.png" alt="Console on macOS" loading="lazy"></a><figcaption>Console</figcaption></figure>
+        <figure><a href="screenshots/macos/details.png"><img src="screenshots/macos/details.png" alt="Request details on macOS" loading="lazy"></a><figcaption>Request details</figcaption></figure>
+        <figure><a href="screenshots/macos/metrics.png"><img src="screenshots/macos/metrics.png" alt="Metrics on macOS" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
+        <figure><a href="screenshots/macos/filters.png"><img src="screenshots/macos/filters.png" alt="Filters on macOS" loading="lazy"></a><figcaption>Filters</figcaption></figure>
+      </div>
+      <h3 id="linux">Linux</h3>
+      <p class="note">Ubuntu (arm64 virtual machine), pulse-sample window.</p>
+      <div class="shots">
+        <figure><a href="screenshots/linux/console.png"><img src="screenshots/linux/console.png" alt="Console on Linux" loading="lazy"></a><figcaption>Console</figcaption></figure>
+        <figure><a href="screenshots/linux/details.png"><img src="screenshots/linux/details.png" alt="Request details on Linux" loading="lazy"></a><figcaption>Request details</figcaption></figure>
+        <figure><a href="screenshots/linux/metrics.png"><img src="screenshots/linux/metrics.png" alt="Metrics on Linux" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
+        <figure><a href="screenshots/linux/filters.png"><img src="screenshots/linux/filters.png" alt="Filters on Linux" loading="lazy"></a><figcaption>Filters</figcaption></figure>
+      </div>
+      <h3 id="windows">Windows</h3>
+      <p class="note">Windows, pulse-sample window.</p>
+      <div class="shots">
+        <figure><a href="screenshots/windows/console.png"><img src="screenshots/windows/console.png" alt="Console on Windows" loading="lazy"></a><figcaption>Console</figcaption></figure>
+        <figure><a href="screenshots/windows/details.png"><img src="screenshots/windows/details.png" alt="Request details on Windows" loading="lazy"></a><figcaption>Request details</figcaption></figure>
+        <figure><a href="screenshots/windows/metrics.png"><img src="screenshots/windows/metrics.png" alt="Metrics on Windows" loading="lazy"></a><figcaption>Metrics</figcaption></figure>
+        <figure><a href="screenshots/windows/filters.png"><img src="screenshots/windows/filters.png" alt="Filters on Windows" loading="lazy"></a><figcaption>Filters</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2>Compared with the original Pulse</h2>
+      <p>The original is a mature logging framework for Apple platforms. If you build only for Apple platforms in Swift, use the original. This port is for Kotlin apps that also need Android or desktop.</p>
+      <p class="note">Checked in December 2026 against the source of kean/Pulse (latest release 5.2.3, main branch) and of this repository (1.0.0).</p>
+
+      <h3>What this port adds</h3>
+      <ul>
+        <li>Android support (minSdk 24), with a notification of recent requests and a launcher shortcut.</li>
+        <li>A JVM desktop inspector for Linux and Windows, as well as macOS.</li>
+        <li>Automatic capture for OkHttp clients, including Ktor on the OkHttp engine, on Android and desktop.</li>
+        <li>The individual messages of WebSocket connections and the events of SSE responses, captured from OkHttp.</li>
+        <li>Socket.IO packets decoded from captured WebSocket messages.</li>
+        <li>A recording API for Socket.IO and MQTT clients that do not use OkHttp. MQTT is recorded only through this API.</li>
+        <li>One Compose Multiplatform interface and one Kotlin API across all these platforms.</li>
+      </ul>
+
+      <h3>What the original has and this port does not</h3>
+      <ul>
+        <li>Automatic capture of <code>URLSession</code> traffic (<code>URLSessionProxy</code> and the <code>PulseProxy</code> swizzling module). On iOS this port records only what you report to it.</li>
+        <li>Response mocking driven from Pulse Pro.</li>
+        <li>watchOS, tvOS and visionOS.</li>
+        <li>A native SwiftUI interface. This port draws its interface with Compose Multiplatform, on iOS too.</li>
+        <li>Use from a Swift-only app, including a native macOS app. This port needs a Kotlin framework on iOS and a JVM on macOS.</li>
+        <li>A SwiftLog backend (<code>PulseLogHandler</code>).</li>
+        <li>Intel iOS simulators are not a target of this port.</li>
+      </ul>
+
+      <h3>Shared, or separate</h3>
+      <ul>
+        <li>Both export plain text, HTML, PDF, cURL and HAR.</li>
+        <li><a href="https://pulselogger.com">Pulse Pro</a> is the original author's separate macOS app. It is not part of this port. This port implements remote logging for it, without mocking.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>MIT license. The original Pulse is also MIT licensed. See <a href="https://github.com/AbolfaZlRezaEe/Pulse-MultiPlatform/blob/main/LICENSE-Pulse.txt">LICENSE-Pulse.txt</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

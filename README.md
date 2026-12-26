@@ -4,6 +4,8 @@ An in-app network inspector for Kotlin Multiplatform: requests, responses, strea
 
 It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by Alexander Grebenyuk. See `LICENSE-Pulse.txt`. The LZFSE/LZVN compression follows the format of Apple's `lzfse`; see `LICENSE-lzfse.txt`.
 
+See [screenshots of every platform](SCREENSHOTS.md).
+
 ## Platforms
 
 | Platform | Target |
@@ -177,6 +179,8 @@ Finish it with `IosNetworkCapture.shared.complete(id:...)`. Use `eventStream(id:
 ```
 ./gradlew :pulse-sample:run
 ```
+
+`pulse-demo-android` is a demo app for Android (`./gradlew :pulse-demo-android:assembleDebug`). `pulse-demo-ios/PulseDemo.xcodeproj` is a demo app for the iOS simulator. Neither is published.
 
 ## License
 
