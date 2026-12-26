@@ -9,8 +9,6 @@ import org.abolestan.pulse.addPulse
 class OkHttpInterceptorCaptureTest : EngineCaptureTest() {
     override val recordsConnection: Boolean = true
 
-    override val storesDecodedBodies: Boolean = false
-
     override fun client(configure: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(OkHttp) {
         engine { preconfigured = OkHttpClient.Builder().addPulse().build() }
         configure()

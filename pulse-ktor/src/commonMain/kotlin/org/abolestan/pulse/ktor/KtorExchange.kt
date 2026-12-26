@@ -6,13 +6,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpProtocolVersion
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
-import io.ktor.util.GZipEncoder
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.runBlocking
-import kotlinx.io.readByteArray
 import org.abolestan.pulse.Pulse
 import org.abolestan.pulse.capture.BoundedBody
 import org.abolestan.pulse.capture.CaptureClaims
@@ -28,7 +24,6 @@ import org.abolestan.pulse.model.TransferSizeRecord
 import org.abolestan.pulse.stream.EventStreamCapture
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 
 @OptIn(ExperimentalAtomicApi::class)
@@ -41,13 +36,12 @@ internal class KtorExchange(
     private companion object {
         const val ERROR_DOMAIN = "ktor"
         const val CANCELLED = "Cancelled"
-        const val GZIP = "gzip"
-        const val GZIP_FIRST: Byte = 0x1f
-        const val GZIP_SECOND: Byte = 0x8b.toByte()
+        const val PROGRESS_INTERVAL = 250L
     }
 
     private val recorder = Pulse.recorder
     private val start = now()
+    private var progressedAt = start
     private val record = RequestRecord(
         url = request.url.buildString(),
         method = request.method.value,
@@ -103,7 +97,7 @@ internal class KtorExchange(
         responseStart = now()
         response = ResponseRecord(status.value, joined(headers))
         val channel = body(content)
-        job.invokeOnCompletion(channel::finish)
+        job.invokeOnCompletion(channel::abandoned)
         return channel
     }
 
@@ -124,10 +118,18 @@ internal class KtorExchange(
             onData = { bytes ->
                 responseBody.append(bytes)
                 events?.receive(bytes)
-                if (total > 0) recorder.progress(id, responseBody.size, total)
+                progress(total)
             },
             onFinish = ::finish,
         )
+    }
+
+    private fun progress(total: Long) {
+        if (total <= 0) return
+        val current = now()
+        if (current - progressedAt < PROGRESS_INTERVAL) return
+        progressedAt = current
+        recorder.progress(id, responseBody.size, total)
     }
 
     fun socket(job: Job): KtorSocket = KtorSocket(
@@ -154,15 +156,14 @@ internal class KtorExchange(
         val error = cause?.takeUnless { events != null && it is CancellationException }?.let(::error)
         val head = response
         recorder.complete(id) {
-            val decoded = decoded(receivedBytes, head)
             TaskCompletion(
                 response = head,
                 error = error,
                 currentRequest = record,
                 requestBody = sentBytes,
                 requestBodySize = sentSize,
-                responseBody = decoded,
-                responseBodySize = decoded?.size?.toLong() ?: receivedSize,
+                responseBody = receivedBytes,
+                responseBodySize = receivedSize,
                 metrics = MetricsRecord(
                     taskStart = start,
                     taskEnd = end,
@@ -181,7 +182,7 @@ internal class KtorExchange(
                                 requestBodyBytesBeforeEncoding = sentSize,
                                 requestBodyBytesSent = sentSize,
                                 responseBodyBytesReceived = receivedSize,
-                                responseBodyBytesAfterDecoding = decoded?.size?.toLong() ?: receivedSize,
+                                responseBodyBytesAfterDecoding = receivedSize,
                             ),
                             networkProtocol = protocol,
                         ),
@@ -189,25 +190,6 @@ internal class KtorExchange(
                 ),
             )
         }
-    }
-
-    private fun decoded(
-        bytes: ByteArray?,
-        head: ResponseRecord?,
-    ): ByteArray? {
-        val isGzip = head?.headers.orEmpty().any {
-            it.key.equals(HttpHeaders.ContentEncoding, ignoreCase = true) && it.value.equals(GZIP, ignoreCase = true)
-        }
-        if (bytes == null || !isGzip || bytes.size < 2 || bytes[0] != GZIP_FIRST || bytes[1] != GZIP_SECOND) {
-            return bytes
-        }
-        return runCatching {
-            runBlocking {
-                GZipEncoder.decode(ByteReadChannel(bytes), EmptyCoroutineContext)
-                    .readRemaining(recorder.bodySizeLimit + 1)
-                    .readByteArray()
-            }
-        }.getOrDefault(bytes)
     }
 
     private fun error(cause: Throwable): ErrorRecord {

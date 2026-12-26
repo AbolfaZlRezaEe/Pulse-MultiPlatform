@@ -33,6 +33,8 @@ class TestServer {
         val PACKED = byteArrayOf(31, -117, 8, 0, 0, 0, 0, 0, 2, -1, 75, -50, -49, 45, 40, 74, 45, 46, 78, 77, 81, 40, 73, -83, 40, 1, 0, -62, 24, -40, -40, 15, 0, 0, 0)
     }
 
+    private val attempts = mutableSetOf<String>()
+
     private val server = embeddedServer(
         factory = CIO,
         host = HOST,
@@ -59,6 +61,14 @@ class TestServer {
             get("/hello") { call.respondText("hello world") }
             get("/redirect") { call.respondRedirect("/hello?from=" + call.request.queryParameters["id"]) }
             get("/missing") { call.respondText("nothing", status = HttpStatusCode.NotFound) }
+            get("/flaky") {
+                val id = call.request.queryParameters["id"].orEmpty()
+                if (attempts.add(id)) {
+                    call.respondText("busy", status = HttpStatusCode.ServiceUnavailable)
+                } else {
+                    call.respondText("recovered")
+                }
+            }
             get("/slow") {
                 delay(SLOW_DELAY)
                 call.respondText("late")

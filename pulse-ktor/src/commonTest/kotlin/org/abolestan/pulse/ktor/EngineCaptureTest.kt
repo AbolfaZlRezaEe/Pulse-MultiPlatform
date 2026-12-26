@@ -2,7 +2,10 @@ package org.abolestan.pulse.ktor
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.compression.ContentEncoding
+import io.ktor.client.plugins.sse.SSE
+import io.ktor.client.plugins.sse.sse
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
@@ -43,9 +46,11 @@ import kotlin.uuid.Uuid
 abstract class EngineCaptureTest {
     private val server = TestServer()
 
-    open val storesDecodedBodies: Boolean = true
-
     open val recordsConnection: Boolean = false
+
+    init {
+        Pulse.start()
+    }
 
     abstract fun client(configure: HttpClientConfig<*>.() -> Unit): HttpClient
 
@@ -160,6 +165,25 @@ abstract class EngineCaptureTest {
 
         val tasks = RecordedTasks.finished(marker.substringAfter('='), count = 2)
         assertEquals(listOf(200, 302), tasks.map { it.statusCode }.sorted())
+        assertEquals(listOf(TaskState.SUCCESS, TaskState.SUCCESS), tasks.map { it.state })
+        tasks.forEach { assertNull(it.error) }
+    }
+
+    @Test
+    fun retriedCallOutcomeShouldRecordEveryAttempt() = runBlocking<Unit> {
+        val marker = marker()
+        val client = inspected {
+            install(HttpRequestRetry) {
+                retryOnServerErrors(maxRetries = 2)
+                delayMillis { 10 }
+            }
+        }
+
+        assertEquals("recovered", client.get("${server.url}/flaky?$marker").bodyAsText())
+
+        val tasks = RecordedTasks.finished(marker, count = 2)
+        assertEquals(listOf(200, 503), tasks.map { it.statusCode }.sorted())
+        tasks.forEach { assertNull(it.error) }
     }
 
     @Test
@@ -200,7 +224,24 @@ abstract class EngineCaptureTest {
 
         assertEquals("compressed text", client.get("${server.url}/gzip?$marker").bodyAsText())
         val task = RecordedTasks.finished(marker).single()
-        if (storesDecodedBodies) assertEquals("compressed text", RecordedTasks.body(task))
+        assertEquals("compressed text", RecordedTasks.body(task))
+    }
+
+    @Test
+    fun sseSessionOutcomeShouldRecordEventsOnce() = runBlocking<Unit> {
+        val marker = marker()
+        val client = inspected { install(SSE) }
+        val received = mutableListOf<String>()
+        withTimeout(10_000) {
+            client.sse("${server.url}/events?$marker") {
+                incoming.collect { received += it.data.orEmpty() }
+            }
+        }
+
+        assertEquals(listOf("event0", "event1", "event2"), received)
+        val task = RecordedTasks.finished(marker).single()
+        val events = Pulse.store.streamEvents(task).filter { it.kind == StreamEventKind.MESSAGE }
+        assertEquals(listOf("event0", "event1", "event2"), events.map { it.text })
     }
 
     @Test

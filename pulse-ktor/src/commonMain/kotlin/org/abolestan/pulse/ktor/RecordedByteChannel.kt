@@ -2,6 +2,7 @@ package org.abolestan.pulse.ktor
 
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.InternalAPI
+import kotlin.concurrent.Volatile
 import kotlinx.io.Buffer
 import kotlinx.io.Source
 import kotlinx.io.readByteArray
@@ -14,6 +15,9 @@ internal class RecordedByteChannel(
 ) : ByteReadChannel {
     private val buffer = Buffer()
 
+    @Volatile
+    private var isRead = false
+
     override val closedCause: Throwable?
         get() = delegate.closedCause
 
@@ -25,6 +29,7 @@ internal class RecordedByteChannel(
         get() = buffer
 
     override suspend fun awaitContent(min: Int): Boolean {
+        isRead = true
         try {
             while (buffer.size < min) {
                 val hasMore = delegate.awaitContent(1)
@@ -44,7 +49,9 @@ internal class RecordedByteChannel(
         delegate.cancel(cause)
     }
 
-    fun finish(cause: Throwable?) = onFinish(cause)
+    fun abandoned(cause: Throwable?) = onFinish(cause.takeIf { isRead })
+
+    private fun finish(cause: Throwable?) = onFinish(cause)
 
     private fun drain() {
         val source = delegate.readBuffer

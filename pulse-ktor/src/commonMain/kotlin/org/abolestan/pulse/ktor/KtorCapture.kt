@@ -3,7 +3,7 @@ package org.abolestan.pulse.ktor
 import io.ktor.client.HttpClient
 import io.ktor.client.call.HttpClientCall
 import io.ktor.client.call.replaceResponse
-import io.ktor.client.plugins.api.Send
+import io.ktor.client.plugins.isSaved
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.ResponseAdapterAttributeKey
 import io.ktor.client.request.setBody
@@ -12,8 +12,9 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.isWebsocket
 import io.ktor.util.AttributeKey
 import io.ktor.utils.io.InternalAPI
+import io.ktor.utils.io.discard
 import kotlinx.coroutines.job
-import org.abolestan.pulse.capture.CaptureClaims
+import org.abolestan.pulse.Pulse
 import org.abolestan.pulse.model.TaskType
 
 @OptIn(InternalAPI::class)
@@ -27,13 +28,14 @@ internal class KtorCapture(
     }
 
     suspend fun send(
-        sender: Send.Sender,
         request: HttpRequestBuilder,
+        proceed: suspend () -> HttpClientCall,
     ): HttpClientCall {
+        if (!Pulse.isStarted) return proceed()
         request.attributes.remove(SOCKET)
         val exchange = exchange(request)
         return try {
-            val call = sender.proceed(request)
+            val call = proceed()
             if (exchange.isOwner) record(call, request, exchange) else call
         } catch (cause: Throwable) {
             if (exchange.isOwner) exchange.finish(cause)
@@ -83,7 +85,7 @@ internal class KtorCapture(
         else -> content
     }
 
-    private fun record(
+    private suspend fun record(
         call: HttpClientCall,
         request: HttpRequestBuilder,
         exchange: KtorExchange,
@@ -96,7 +98,12 @@ internal class KtorCapture(
         }
         if (exchange.isAdapted) return call
         val channel = exchange.body(response.rawContent)
-        response.coroutineContext.job.invokeOnCompletion(channel::finish)
+        if (response.isSaved) {
+            val failure = runCatching { channel.discard() }.exceptionOrNull()
+            exchange.finish(failure)
+            return call
+        }
+        response.coroutineContext.job.invokeOnCompletion(channel::abandoned)
         return call.replaceResponse { channel }
     }
 }

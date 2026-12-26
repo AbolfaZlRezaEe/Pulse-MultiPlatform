@@ -9,12 +9,17 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
+import org.abolestan.pulse.Pulse
 import org.abolestan.pulse.model.TaskState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class MockCaptureTest {
+    init {
+        Pulse.start()
+    }
+
     @Test
     fun oneShotChannelBodyOutcomeShouldReachEngineAndBeRecorded() = runBlocking<Unit> {
         val marker = Uuid.random().toString()
