@@ -19,19 +19,16 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(compose.desktop.currentOs)
             implementation(libs.compose.ui.test)
         }
     }
 }
 
-val desktopRuntime: Configuration = configurations.detachedConfiguration(dependencies.create(org.jetbrains.compose.ComposePlugin.DesktopDependencies.currentOs))
-
 tasks.register<JavaExec>("run") {
     group = "application"
     val compilation = kotlin.jvm().compilations.getByName("main")
     dependsOn(compilation.compileTaskProvider)
-    classpath(compilation.output.allOutputs, compilation.runtimeDependencyFiles, desktopRuntime)
+    classpath(compilation.output.allOutputs, compilation.runtimeDependencyFiles)
     mainClass.set("org.abolestan.pulse.sample.PulseSampleApp")
 }
 

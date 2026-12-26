@@ -10,8 +10,6 @@ plugins {
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-opt-in=androidx.compose.ui.ExperimentalComposeUiApi")
-        freeCompilerArgs.add("-opt-in=androidx.compose.foundation.ExperimentalFoundationApi")
     }
 
     android {
@@ -43,7 +41,6 @@ kotlin {
         commonMain {
             dependencies {
                 api(libs.compose.runtime)
-                api(libs.compose.ui)
                 api(libs.compose.resources)
                 api(libs.coroutines.core)
                 api(libs.serialization.json)
@@ -62,11 +59,6 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.coroutines.test)
-            }
-        }
-        jvmTest {
-            dependencies {
-                implementation(compose.desktop.currentOs)
             }
         }
     }

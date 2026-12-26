@@ -7,12 +7,6 @@ plugins {
 }
 
 kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-opt-in=androidx.compose.ui.ExperimentalComposeUiApi")
-        freeCompilerArgs.add("-opt-in=androidx.compose.foundation.ExperimentalFoundationApi")
-    }
-
     android {
         namespace = "org.abolestan.pulse"
         compileSdk {
@@ -45,13 +39,13 @@ kotlin {
         androidMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
             dependencies {
-                api(libs.ktor.client.okhttp)
+                api(libs.okhttp)
             }
         }
         jvmMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
             dependencies {
-                api(libs.ktor.client.okhttp)
+                api(libs.okhttp)
             }
         }
     }

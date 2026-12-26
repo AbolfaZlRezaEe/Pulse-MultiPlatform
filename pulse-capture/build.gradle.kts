@@ -1,16 +1,12 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
-    alias(libs.plugins.jetbrains.compose)
-    alias(libs.plugins.kotlin.compose)
     `maven-publish`
 }
 
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-opt-in=androidx.compose.ui.ExperimentalComposeUiApi")
-        freeCompilerArgs.add("-opt-in=androidx.compose.foundation.ExperimentalFoundationApi")
     }
 
     android {
@@ -43,25 +39,19 @@ kotlin {
         androidMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
             dependencies {
-                api(libs.ktor.client.okhttp)
+                api(libs.okhttp)
             }
         }
         jvmMain {
             kotlin.srcDir("src/jvmCommon/kotlin")
             dependencies {
-                api(libs.ktor.client.okhttp)
+                api(libs.okhttp)
             }
         }
         commonTest {
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.coroutines.test)
-            }
-        }
-        jvmTest {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-                implementation(libs.compose.ui.test)
             }
         }
     }
