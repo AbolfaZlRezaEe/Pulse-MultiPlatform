@@ -1,0 +1,6 @@
+jdk:
+  - openjdk21
+before_install:
+  - ./scripts/install-android-sdk.sh
+install:
+  - ANDROID_HOME="$HOME/android-sdk" ./gradlew publishToMavenLocal --no-daemon
