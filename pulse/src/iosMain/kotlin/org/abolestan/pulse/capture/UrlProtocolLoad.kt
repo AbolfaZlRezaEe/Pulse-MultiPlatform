@@ -54,6 +54,7 @@ internal class UrlProtocolLoad(
     var isStopped = false
         private set
 
+    @Volatile
     private var isRecorded = false
     private var task: NSURLSessionDataTask? = null
     private var id = ""
@@ -99,6 +100,7 @@ internal class UrlProtocolLoad(
     }
 
     fun received(response: NSURLResponse) {
+        if (isRecorded) return
         val head = (response as? NSHTTPURLResponse)?.let(::record)
         this.response = head
         if (head != null && EventStreamCapture.isEventStream(head.contentType)) {
@@ -118,6 +120,7 @@ internal class UrlProtocolLoad(
     }
 
     fun received(data: NSData) {
+        if (isRecorded) return
         val bytes = data.toByteArray()
         responseBody.append(bytes)
         events?.receive(bytes)
@@ -179,6 +182,11 @@ internal class UrlProtocolLoad(
                 )
             }
         }
+    }
+
+    fun failed(error: NSError) {
+        completed(error)
+        locked { task }?.cancel()
     }
 
     private fun send(outgoing: NSMutableURLRequest) {

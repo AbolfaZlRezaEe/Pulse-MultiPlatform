@@ -25,6 +25,7 @@ import platform.Foundation.NSURLSessionTask
 import platform.Foundation.create
 import platform.Foundation.dataTaskWithRequest
 import platform.Foundation.inputStreamWithData
+import platform.Foundation.inputStreamWithFileAtPath
 import platform.Foundation.setHTTPBody
 import platform.Foundation.setHTTPBodyStream
 import platform.Foundation.setHTTPMethod
@@ -48,6 +49,10 @@ class UrlSessionCaptureTest {
         delegateQueue = null,
     )
     private var status = 0
+
+    init {
+        Pulse.start()
+    }
 
     @AfterTest
     fun tearDown() {
@@ -137,6 +142,18 @@ class UrlSessionCaptureTest {
         val task = RecordedTasks.finished(marker).single()
         assertEquals(size.toLong(), task.requestBodySize)
         assertNull(task.requestBody)
+    }
+
+    @Test
+    fun failedBodyStreamOutcomeShouldFailTheCall() = runBlocking<Unit> {
+        val marker = marker()
+        val request = request("/length?$marker", "POST")
+        request.setHTTPBodyStream(NSInputStream.inputStreamWithFileAtPath("/missing-" + marker))
+
+        load(request)
+
+        assertEquals(0, status)
+        assertEquals(TaskState.FAILURE, RecordedTasks.finished(marker).single().state)
     }
 
     @Test

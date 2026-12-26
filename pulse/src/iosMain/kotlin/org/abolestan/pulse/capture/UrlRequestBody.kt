@@ -42,11 +42,17 @@ internal class UrlRequestBody(
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
             stream.open()
             var chunk = read()
-            while (chunk != null && body.bytes() != null && !load.isStopped) {
+            while (chunk != null && body.isComplete && !load.isStopped) {
                 pending.add(chunk)
                 chunk = read()
             }
             chunk?.let(pending::add)
+            val failure = stream.streamError
+            if (failure != null) {
+                stream.close()
+                load.failed(failure)
+                return@dispatch_async
+            }
             val complete = body.bytes()
             if (complete != null) {
                 stream.close()
@@ -81,6 +87,7 @@ internal class UrlRequestBody(
             val chunk = read() ?: break
             isOpen = write(sink, chunk)
         }
+        stream.streamError?.let(load::failed)
         sink.close()
         stream.close()
     }

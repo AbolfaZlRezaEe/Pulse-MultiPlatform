@@ -1,5 +1,6 @@
 package org.abolestan.pulse.capture
 
+import org.abolestan.pulse.Pulse
 import platform.Foundation.NSCachedURLResponse
 import platform.Foundation.NSURLProtocol
 import platform.Foundation.NSURLProtocolClientProtocol
@@ -27,7 +28,8 @@ internal class PulseUrlProtocol : NSURLProtocol {
 
     companion object : NSURLProtocolMeta() {
         override fun canInitWithRequest(request: NSURLRequest): Boolean =
-            request.URL?.scheme.orEmpty().lowercase().startsWith(UrlProtocolLoad.SCHEME_PREFIX) &&
+            Pulse.isStarted &&
+                request.URL?.scheme.orEmpty().lowercase().startsWith(UrlProtocolLoad.SCHEME_PREFIX) &&
                 NSURLProtocol.propertyForKey(UrlProtocolLoad.HANDLED, inRequest = request) == null
 
         override fun canonicalRequestForRequest(request: NSURLRequest): NSURLRequest = request
