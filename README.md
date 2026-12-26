@@ -10,7 +10,9 @@ It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by A
 |---|---|
 | Android | minSdk 24 |
 | iOS | `iosArm64`, `iosSimulatorArm64` |
-| macOS, Linux, Windows | JVM desktop |
+| macOS, Linux, Windows | JVM desktop, Java 17 or newer |
+
+Built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0.
 
 ## Install
 
@@ -57,7 +59,7 @@ kotlin {
 }
 ```
 
-`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `Pulse.log` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder` and `Pulse.delegate` exist only in `pulse`.
+`PulseWindow`, `pulseViewController`, `PulseScreen`, `addPulse`, `Pulse.log` and the recording APIs exist in both. `Pulse.store`, `Pulse.recorder`, `Pulse.remoteLogger`, `Pulse.platform` and `Pulse.delegate` exist only in `pulse`.
 
 ## Usage
 
@@ -119,16 +121,24 @@ Set `PulseDesktop.applicationName` or `PulseDesktop.directory` before `Pulse.sta
 Export the library from your shared framework:
 
 ```kotlin
+val pulseModules = if (pulse == "pulse") listOf("pulse", "pulse-core", "pulse-capture") else listOf("pulse-noop")
+
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
-        export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+        pulseModules.forEach { module ->
+            export("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
+        }
     }
 }
 
 sourceSets.commonMain.dependencies {
-    api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$pulse:1.0.0")
+    pulseModules.forEach { module ->
+        api("com.github.AbolfaZlRezaEe.Pulse-MultiPlatform:$module:1.0.0")
+    }
 }
 ```
+
+`pulse` is the variable from the Debug and release snippet above. Exporting `pulse-core` and `pulse-capture` keeps the Swift type names the same as in `pulse-noop`.
 
 Then from Swift (`Shared` is your framework name):
 
