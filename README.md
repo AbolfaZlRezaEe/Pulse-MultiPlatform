@@ -137,7 +137,7 @@ fun main() {
 }
 ```
 
-Set `PulsiosDesktop.applicationName` or `PulsiosDesktop.directory` first in `main`, before anything that starts Pulsios. The default storage is `~/Library/Caches/<name>/pulsios` on macOS, `$XDG_CACHE_HOME/<name>/pulsios` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulsios` on Windows. Record your HTTP client as shown in [Capture](#capture).
+Each app is told apart by its name, which defaults to the installed app, jar or main class name. Set `PulsiosDesktop.applicationName` or `PulsiosDesktop.directory` first in `main`, before anything that starts Pulsios. The default storage is `~/Library/Caches/<name>/pulsios` on macOS, `$XDG_CACHE_HOME/<name>/pulsios` on Linux and `%LOCALAPPDATA%\<name>\Cache\pulsios` on Windows. Record your HTTP client as shown in [Capture](#capture).
 
 ### iOS
 
