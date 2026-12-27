@@ -33,7 +33,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Build installer
         run: |
-          version=1.0.0
+          version=1.0.1
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then version="$GITHUB_REF_NAME"; fi
           ./gradlew :pulsios-viewer:${{ matrix.task }} -PviewerVersion="$version"
           mkdir installers

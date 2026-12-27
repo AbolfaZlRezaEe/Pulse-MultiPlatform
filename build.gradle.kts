@@ -14,7 +14,7 @@ val projectUrl = "https://github.com/AbolfaZlRezaEe/Pulsios"
 
 allprojects {
     group = if (isJitPack) "com.github.AbolfaZlRezaEe.Pulsios" else "org.abolestan.pulsios"
-    version = providers.environmentVariable("VERSION").orNull ?: "1.0.0"
+    version = providers.environmentVariable("VERSION").orNull ?: "1.0.1"
 }
 
 subprojects {

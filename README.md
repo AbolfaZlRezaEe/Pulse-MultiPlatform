@@ -33,7 +33,7 @@ dependencyResolutionManagement {
 Modules: `pulsios`, `pulsios-noop`, `pulsios-ktor`, `pulsios-ktor-noop`. Most apps need only `pulsios`, or `pulsios-noop` for release builds. Add `pulsios-ktor`, or `pulsios-ktor-noop` for release builds, to record Ktor clients. `pulsios` and `pulsios-noop` do not depend on Ktor.
 
 ```
-com.github.AbolfaZlRezaEe.Pulsios:<module>:1.0.0
+com.github.AbolfaZlRezaEe.Pulsios:<module>:1.0.1
 ```
 
 ### Debug and release
@@ -44,11 +44,11 @@ Android app:
 
 ```kotlin
 dependencies {
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios:1.0.1")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-noop:1.0.1")
 
-    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor:1.0.0")
-    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor-noop:1.0.0")
+    debugImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor:1.0.1")
+    releaseImplementation("com.github.AbolfaZlRezaEe.Pulsios:pulsios-ktor-noop:1.0.1")
 }
 ```
 
@@ -62,8 +62,8 @@ val pulsiosKtor = if (isPulsiosEnabled) "pulsios-ktor" else "pulsios-ktor-noop"
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
-            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsiosKtor:1.0.0")
+            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.1")
+            implementation("com.github.AbolfaZlRezaEe.Pulsios:$pulsiosKtor:1.0.1")
         }
     }
 }
@@ -145,12 +145,12 @@ Export the library from your shared framework:
 ```kotlin
 listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
-        export("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
+        export("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.1")
     }
 }
 
 sourceSets.commonMain.dependencies {
-    api("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.0")
+    api("com.github.AbolfaZlRezaEe.Pulsios:$pulsios:1.0.1")
 }
 ```
 
