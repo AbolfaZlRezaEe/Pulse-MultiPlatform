@@ -43,7 +43,7 @@
     task("t9", "12:50:20", "DELETE", "/v1/cart/items/3", 204, 141),
   ];
 
-  const state = { platform: "android", theme: "light", mode: "network", search: "", errors: false, ascending: false, status: "any", method: "any", hosts: new Set(), tab: "request", current: false, stack: [], sheet: false, scroll: 0 };
+  const state = { platform: "android", theme: document.documentElement.dataset.theme || "dark", mode: "network", search: "", errors: false, ascending: false, status: "any", method: "any", hosts: new Set(), tab: "request", current: false, stack: [], sheet: false, scroll: 0 };
   const byId = id => entries.find(entry => entry.id === id);
   const isError = entry => entry.kind === "task" ? entry.state === "failure" : entry.level === "Error";
   const tone = entry => entry.kind === "log" ? { Error: "red", Warning: "orange", Info: "accent", Debug: "gray" }[entry.level] : { success: "green", failure: "red", pending: "orange" }[entry.state];
@@ -303,11 +303,19 @@ ${content}</div>`;
   themes.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    state.theme = button.dataset.value;
-    device.dataset.theme = state.theme;
-    press(themes, state.theme);
+    ownTheme = true;
+    paintTheme(button.dataset.value);
   });
+  /* the demo follows the page theme until the visitor picks one for the demo itself */
+  let ownTheme = false;
+  function paintTheme(value) {
+    state.theme = value;
+    device.dataset.theme = value;
+    press(themes, value);
+  }
+  document.addEventListener("themechange", event => { if (!ownTheme) paintTheme(event.detail); });
 
+  paintTheme(state.theme);
   render();
   select(tabs[0]);
   demo.classList.add("ready");

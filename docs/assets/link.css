@@ -2,13 +2,15 @@
 html:not(.js) .lk{display:none}
 .lk{margin-top:32px}
 .lk-stage{display:grid;grid-template-columns:288px minmax(64px,120px) minmax(0,1fr);align-items:stretch;
---bg-app:#F2F2F7;--card:#fff;--ink:#111;--dim:#6C6C72;--rule:#E6E6E7;--acc:#0E8A7E;--soft:#E1F1EF;--green:#1F8A45;--red:#D9262C}
-.lk button{font:600 12px/16px Geist,system-ui,sans-serif;cursor:pointer;border:0;border-radius:9999px;padding:8px 12px;background:#ECECEF;color:var(--ink);transition:transform .4s var(--ease),background-color .4s var(--ease)}
+--bg-app:#000;--card:#1C1C1E;--ink:#fff;--dim:#9A9AA0;--rule:#303033;--acc:#45C7B8;--on-acc:#00201C;--soft:#12332F;--green:#30D158;--red:#FF6165;--btn:#2C2C2F}
+:root[data-theme="light"] .lk-stage{--bg-app:#E9E9F0;--card:#fff;--ink:#1C1620;--dim:#57575E;--rule:#DFDFE3;--acc:#0B766C;--on-acc:#fff;--soft:#E1F1EF;--green:#18733A;--red:#BC2A4B;--btn:#E4E4EA}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .lk-stage{--bg-app:#E9E9F0;--card:#fff;--ink:#1C1620;--dim:#57575E;--rule:#DFDFE3;--acc:#0B766C;--on-acc:#fff;--soft:#E1F1EF;--green:#18733A;--red:#BC2A4B;--btn:#E4E4EA}}
+.lk button{font:600 12px/16px Geist,system-ui,sans-serif;cursor:pointer;border:0;border-radius:9999px;padding:8px 12px;background:var(--btn);color:var(--ink);transition:transform .4s var(--ease),background-color .4s var(--ease)}
 .lk button:hover{transform:translateY(-1px)}
 .lk button:active{transform:scale(.97)}
 .lk button:disabled{opacity:.5;cursor:default;transform:none}
-.lk button.lk-main{background:var(--acc);color:#fff}
-.lk-phone,.lk-desk{position:relative;display:flex;flex-direction:column;height:560px;min-width:0;overflow:hidden;color:var(--ink);background:var(--bg-app);box-shadow:0 32px 64px rgba(6,2,8,.7);font-size:14px;line-height:20px}
+.lk button.lk-main{background:var(--acc);color:var(--on-acc)}
+.lk-phone,.lk-desk{position:relative;display:flex;flex-direction:column;height:560px;min-width:0;overflow:hidden;color:var(--ink);background:var(--bg-app);box-shadow:0 32px 64px var(--shadow);font-size:14px;line-height:20px}
 .lk-phone{border:8px solid #0B070C;outline:2px solid var(--line);border-radius:40px}
 .lk-desk{border:1px solid var(--line);border-radius:12px}
 .lk-bar{display:flex;align-items:center;gap:8px;flex:none;padding:12px 14px 8px;font-weight:700}
@@ -60,7 +62,7 @@ html:not(.js) .lk{display:none}
 .lk-wire svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .lk-wire path{fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .lk.is-on .lk-wire path{stroke:var(--accent)}
-.lk-wire .lk-packet{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:9999px;background:var(--text);border:2px solid var(--aqua);box-shadow:0 0 0 6px rgba(123,227,214,.2);will-change:transform}
+.lk-wire .lk-packet{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:9999px;background:var(--dot);border:2px solid var(--aqua);box-shadow:0 0 0 6px var(--halo);will-change:transform}
 .lk-caption{margin-top:16px;min-height:20px}
 .lk-get{margin-top:32px}
 .lk-get .code{margin-top:16px}
