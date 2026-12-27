@@ -59,3 +59,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+
+  jitpack:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build the library on JitPack
+        run: |
+          url="https://jitpack.io/com/github/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/build.log"
+          for attempt in 1 2 3; do
+            curl -s --max-time 900 "$url" > build.log || true
+            if grep -q "BUILD SUCCESSFUL" build.log; then exit 0; fi
+            if grep -q "BUILD FAILED" build.log; then break; fi
+            sleep 30
+          done
+          tail -50 build.log
+          exit 1
