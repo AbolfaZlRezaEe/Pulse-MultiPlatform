@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macos-arm64, os: macos-latest, task: packageDmg, format: dmg }
+          - { name: macos-arm64, os: macos-15, task: packageDmg, format: dmg }
           - { name: macos-x64, os: macos-15-intel, task: packageDmg, format: dmg }
           - { name: windows-x64, os: windows-latest, task: packageMsi, format: msi }
           - { name: linux-x64, os: ubuntu-latest, task: packageDeb, format: deb }

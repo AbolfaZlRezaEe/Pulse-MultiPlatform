@@ -26,6 +26,24 @@ subprojects {
     }
 
     plugins.withId("maven-publish") {
+        if (isJitPack) {
+            afterEvaluate {
+                extensions.configure<PublishingExtension> {
+                    publications.withType<MavenPublication>()
+                        .matching { it.name.startsWith("ios") }
+                        .configureEach {
+                            val resources = "${name}ZipMultiplatformResourcesForPublication"
+                            if (resources in tasks.names) {
+                                artifact(tasks.named(resources)) {
+                                    classifier = null
+                                    extension = "zip"
+                                }
+                            }
+                        }
+                }
+            }
+        }
+
         extensions.configure<PublishingExtension> {
             publications.withType<MavenPublication>().configureEach {
                 pom {
