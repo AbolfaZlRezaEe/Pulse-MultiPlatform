@@ -253,7 +253,7 @@
     <string name="inspector_levels_errors">Errors</string>
     <string name="inspector_levels_warnings">Warnings &amp; Errors</string>
     <string name="inspector_output">Output</string>
-    <string name="inspector_output_archive">Pulse Archive</string>
+    <string name="inspector_output_archive">Pulsios Archive</string>
     <string name="inspector_output_plain_text">Plain Text</string>
     <string name="inspector_output_html">HTML</string>
     <string name="inspector_output_har">HAR</string>
@@ -404,7 +404,7 @@
     <string name="inspector_remote_password_failed">Connection failed. Please verify the password and try again.</string>
     <string name="inspector_remote_protected">Password protected</string>
     <string name="inspector_open_archive">Open Archive</string>
-    <string name="inspector_open_archive_failed">The file is not a Pulse archive or is damaged.</string>
+    <string name="inspector_open_archive_failed">The file is not a Pulsios archive or is damaged.</string>
     <string name="inspector_open_archive_title">Cannot Open Archive</string>
     <string name="inspector_export_failed">The logs could not be exported. Please try again.</string>
     <string name="inspector_export_failed_title">Cannot Export Logs</string>
@@ -477,8 +477,8 @@
     <string name="inspector_viewer_step_one">Run an app with Pulsios on the same network.</string>
     <string name="inspector_viewer_step_two">Open its inspector, go to Settings and pair with this computer.</string>
     <string name="inspector_viewer_step_three">Check that both screens show the same code and accept.</string>
-    <string name="inspector_viewer_open_hint">You can also drop a .pulse session file here.</string>
-    <string name="inspector_viewer_open_failed">That file could not be opened. It is damaged, too large or not a Pulse archive.</string>
+    <string name="inspector_viewer_open_hint">You can also drop a .pulsios session file here.</string>
+    <string name="inspector_viewer_open_failed">That file could not be opened. It is damaged, too large or not a Pulsios archive.</string>
     <string name="inspector_viewer_request">%1$s wants to send logs</string>
     <string name="inspector_viewer_compare">Accept only if the device shows the same code.</string>
     <string name="inspector_viewer_accept">Accept</string>

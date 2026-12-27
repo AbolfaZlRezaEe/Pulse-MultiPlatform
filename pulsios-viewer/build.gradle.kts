@@ -34,9 +34,9 @@ compose.desktop {
             description = "Desktop viewer for the Pulsios network inspector"
             modules("java.sql", "java.management", "jdk.unsupported", "jdk.crypto.ec")
             fileAssociation(
-                mimeType = "application/x-pulse",
-                extension = "pulse",
-                description = "Pulse session",
+                mimeType = "application/x-pulsios",
+                extension = "pulsios",
+                description = "Pulsios session",
             )
 
             macOS {

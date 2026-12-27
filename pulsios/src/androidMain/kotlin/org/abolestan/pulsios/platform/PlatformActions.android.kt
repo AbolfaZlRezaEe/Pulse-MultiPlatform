@@ -21,7 +21,7 @@ import okio.Path.Companion.toOkioPath
 import org.abolestan.pulsios.remote.LocalNetworkAccess
 
 private const val PICKED_PREFIX = "picked"
-private const val PICKED_SUFFIX = ".pulse"
+private const val PICKED_SUFFIX = ".pulsios"
 private const val DEFAULT_ANIMATOR_SCALE = 1f
 private const val ANY_TYPE = "*/*"
 private const val PICKED_LIMIT = 512L * 1_048_576

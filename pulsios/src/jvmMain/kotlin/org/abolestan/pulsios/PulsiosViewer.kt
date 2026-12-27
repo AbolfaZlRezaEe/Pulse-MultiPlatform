@@ -61,7 +61,7 @@ class PulsiosViewer(
     }
 
     /**
-     * Opens a `.pulse` session file, read only. The file is loaded when the viewer screen is shown.
+     * Opens a `.pulsios` session file, read only. The file is loaded when the viewer screen is shown.
      *
      * @param file a file of at most 512 MB.
      */

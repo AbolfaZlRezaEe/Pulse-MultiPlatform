@@ -52,7 +52,7 @@ import kotlin.uuid.Uuid
  * redacted before they are stored, see [redactionRules].
  *
  * By default 256 MB and 14 days of sessions are kept, and a body over 8 MB is not stored. One app launch is one session.
- * Sessions can be exported and opened again as `.pulse` files from the inspector.
+ * Sessions can be exported and opened again as `.pulsios` files from the inspector.
  *
  * ```kotlin
  * Pulsios.log(LogLevel.INFO, label = "Auth", message = "Signed in")

@@ -1,6 +1,6 @@
 package org.abolestan.pulsios.export
 
-/** Export formats. `ARCHIVE` is a `.pulse` file that the inspector and the viewer can open. */
+/** Export formats. `ARCHIVE` is a `.pulsios` file that the inspector and the viewer can open. */
 internal enum class ShareFormat(
     val extension: String,
     val mimeType: String,
@@ -10,5 +10,5 @@ internal enum class ShareFormat(
     PDF("pdf", "application/pdf"),
     CURL("sh", "text/plain"),
     HAR("har", "application/json"),
-    ARCHIVE("pulse", "application/octet-stream"),
+    ARCHIVE("pulsios", "application/octet-stream"),
 }

@@ -328,7 +328,7 @@
 
   function exportSession() {
     const id = files.length ? files[0].id + 1 : 1;
-    files.unshift({ id, name: `KettleShop-${id}.pulse`, events: events.slice() });
+    files.unshift({ id, name: `KettleShop-${id}.pulsios`, events: events.slice() });
     files.splice(3);
     say("The whole session became one file. Open it under Files. This demo keeps it on the page.");
     renderFiles();

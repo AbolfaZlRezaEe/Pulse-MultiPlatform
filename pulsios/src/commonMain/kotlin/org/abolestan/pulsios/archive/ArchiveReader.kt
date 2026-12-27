@@ -51,7 +51,7 @@ internal class ArchiveReader(
                     if (fileSystem.exists(file)) fileSystem.copy(file, storeFile.parent!! / (storeFile.name + suffix))
                 }
             } else {
-                val database = checkNotNull(archived(PulseFormat.DATABASE_KEY)) { "The file is not a Pulse archive" }
+                val database = checkNotNull(archived(PulseFormat.DATABASE_KEY)) { "The file is not a Pulsios archive" }
                 fileSystem.write(storeFile) { write(LzfseDecoder().decode(database)) }
             }
             store = driver.open(storeFile.toString())

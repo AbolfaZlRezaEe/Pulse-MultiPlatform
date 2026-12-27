@@ -4,7 +4,7 @@
 
 **[Website](https://abolfazlrezaee.github.io/Pulsios/)** · **[Screenshots](SCREENSHOTS.md)**
 
-An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulse archive) and remote logging to Pulse Pro. A [desktop viewer](#desktop-viewer-and-session-files) shows the logs of your phone on your computer.
+An in-app network inspector for Kotlin Multiplatform: requests, responses, streams (SSE, WebSocket, Socket.IO, MQTT) and logs, with search, filters, export (cURL, HAR, HTML, PDF, Pulsios archive). A [desktop viewer](#desktop-viewer-and-session-files) shows the logs of your phone on your computer.
 
 It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by Alexander Grebenyuk. See `LICENSE-Pulse.txt`. The LZFSE/LZVN compression follows the format of Apple's `lzfse`; see `LICENSE-lzfse.txt`.
 
@@ -80,7 +80,7 @@ Whatever is marked `@InternalPulsiosApi`, such as `Pulsios.store` and `Pulsios.r
 
 There is nothing to start. Pulsios starts itself, once and thread safely, the first time you use any of these: `addPulsios()`, `pulsiosInterceptor()`, `install(PulsiosKtor)`, `IosUrlSessionCapture.install`, `IosNetworkCapture.start`, `Pulsios.log`, `Pulsios.reportDecodingFailure`, `Pulsios.recordSocketIo`, `Pulsios.recordMqtt`, or when the inspector is opened. On Android it also starts with your app, and processes without a `Context` record nothing.
 
-`Pulsios.start()` is optional. Call it to record crashes and remote logging from launch, before the first use.
+`Pulsios.start()` is optional. Call it to record crashes from launch, before the first use.
 
 ### Common
 
@@ -174,8 +174,6 @@ struct PulsiosView: UIViewControllerRepresentable {
 }
 ```
 
-Add `NSLocalNetworkUsageDescription` and `NSBonjourServices` (`_pulse._tcp`) to `Info.plist` for remote logging.
-
 ## Desktop viewer and session files
 
 Pulsios Viewer is a small desktop app for macOS, Windows and Linux. Your app finds it on the private network, you pair the two once, and every request, log and stream event shows up on your computer while the app runs. Sources can be Android, iOS and desktop apps.
@@ -242,10 +240,10 @@ Redaction happens before anything is stored, so redacted values never reach the 
 
 ### Session files
 
-One session, from app launch to close, can be saved as a single `.pulse` file with its requests, headers, bodies, timing, stream events and logs.
+One session, from app launch to close, can be saved as a single `.pulsios` file with its requests, headers, bodies, timing, stream events and logs.
 
 - Export: Settings, "Export Current Session", or the menu of any session in the sessions list. Android and iOS open the share sheet.
-- Open: Settings, "Open Session File". In the viewer also use the File menu, or drag and drop. The installers register `.pulse` files.
+- Open: Settings, "Open Session File". In the viewer also use the File menu, or drag and drop. The installers register `.pulsios` files.
 - A session that ended with a crash or a kill is still in the list and can be exported.
 - Opened files are read only copies and never mix with live recordings. Files over 512 MB and damaged files are refused.
 

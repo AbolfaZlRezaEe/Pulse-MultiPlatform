@@ -7,7 +7,7 @@ import org.abolestan.pulsios.InternalPulsiosApi
  * One app launch, with the app and device it ran on.
  *
  * @property createdAt time in milliseconds since the epoch.
- * @property importedAt set when the session was opened from a `.pulse` file.
+ * @property importedAt set when the session was opened from a `.pulsios` file.
  * @property archiveName the name of that file.
  */
 @InternalPulsiosApi
