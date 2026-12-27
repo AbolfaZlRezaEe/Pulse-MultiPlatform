@@ -106,3 +106,18 @@ tasks.withType<Test>().configureEach {
         filter.isFailOnNoMatchingTests = false
     }
 }
+
+val isJitPackBuild = providers.environmentVariable("JITPACK").orNull == "true"
+
+if (isJitPackBuild) {
+    afterEvaluate {
+        publishing.publications.withType<MavenPublication>()
+            .matching { it.name.startsWith("ios") }
+            .configureEach {
+                artifact(tasks.named("${name}ZipMultiplatformResourcesForPublication")) {
+                    classifier = null
+                    extension = "zip"
+                }
+            }
+    }
+}
