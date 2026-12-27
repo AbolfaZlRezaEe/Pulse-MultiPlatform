@@ -364,3 +364,11 @@
   });
   layout();
 })();
+
+fetch("https://api.github.com/repos/AbolfaZlRezaEe/Pulsios/releases/latest")
+  .then((response) => response.ok ? response.json() : Promise.reject(response.status))
+  .then((release) => {
+    if (!/^[\w.-]+$/.test(release.tag_name)) return;
+    for (const slot of document.querySelectorAll("[data-version]")) slot.textContent = release.tag_name;
+  })
+  .catch(() => {});

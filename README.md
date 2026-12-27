@@ -8,7 +8,6 @@ An in-app network inspector for Kotlin Multiplatform: requests, responses, strea
 
 It is a Kotlin Multiplatform port of [Pulse](https://github.com/kean/Pulse) by Alexander Grebenyuk. See `LICENSE-Pulse.txt`. The LZFSE/LZVN compression follows the format of Apple's `lzfse`; see `LICENSE-lzfse.txt`.
 
-
 ## Platforms
 
 | Platform | Target |
@@ -177,8 +176,6 @@ struct PulsiosView: UIViewControllerRepresentable {
 ## Desktop viewer and session files
 
 Pulsios Viewer is a small desktop app for macOS, Windows and Linux. Your app finds it on the private network, you pair the two once, and every request, log and stream event shows up on your computer while the app runs. Sources can be Android, iOS and desktop apps.
-
-The viewer link is newer than the `1.1.0` tag. Use `main` until the next release.
 
 ### Run the viewer
 
